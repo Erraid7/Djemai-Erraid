@@ -6,6 +6,7 @@ import type { RequestTab } from "./TabBar";
 import type { HttpMethod } from "@/hooks/useApiClient";
 import { ContactCompose } from "./ResponsePanel";
 import { Markdown } from "./Markdown";
+import type { ContactPayload } from "@/lib/contact";
 import type { ApiEnvelope, Project } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -26,11 +27,7 @@ export function RequestTabBody({
   url: string;
   response: ApiEnvelope<unknown> | null;
   loading: boolean;
-  onSubmitContact: (payload: {
-    name: string;
-    email: string;
-    message: string;
-  }) => void;
+  onSubmitContact: (payload: ContactPayload) => void;
   onLoginPoke: (credentials: { email: string; password: string }) => void;
 }) {
   const params = useMemo(() => extractPathParams(url), [url]);

@@ -29,6 +29,7 @@ import type { Service } from "@/lib/seed/services";
 import { HomeView } from "./HomeView";
 import { AboutView } from "./AboutView";
 import type { HttpMethod } from "@/hooks/useApiClient";
+import { CONTACT_LIMITS, type ContactPayload } from "@/lib/contact";
 import { cn } from "@/lib/utils";
 
 type Mode = "preview" | "pretty";
@@ -38,7 +39,7 @@ export function ResponsePanel({
   loading,
   onOpenProject,
   onExpand,
-  onSendRaw,
+  onNavigate,
   method,
 }: {
   response: ApiEnvelope<unknown> | null;
@@ -46,7 +47,7 @@ export function ResponsePanel({
   method: HttpMethod;
   onOpenProject: (id: number) => void;
   onExpand: () => void;
-  onSendRaw: (url: string, method: HttpMethod, body?: unknown) => void;
+  onNavigate: (url: string, method: HttpMethod) => void;
 }) {
   const [mode, setMode] = useState<Mode>("preview");
 
@@ -133,7 +134,7 @@ export function ResponsePanel({
               response={response}
               onOpenProject={onOpenProject}
               onExpand={onExpand}
-              onSendRaw={onSendRaw}
+              onNavigate={onNavigate}
             />
           </div>
         )}
@@ -341,12 +342,12 @@ function PreviewBody({
   response,
   onOpenProject,
   onExpand,
-  onSendRaw,
+  onNavigate,
 }: {
   response: ApiEnvelope<unknown>;
   onOpenProject: (id: number) => void;
   onExpand: () => void;
-  onSendRaw: (url: string, method: HttpMethod, body?: unknown) => void;
+  onNavigate: (url: string, method: HttpMethod) => void;
 }) {
   const { data, status } = response;
 
@@ -440,7 +441,7 @@ function PreviewBody({
             howToUse: string[];
           }
         }
-        onNavigate={(url, method) => onSendRaw(url, method)}
+        onNavigate={onNavigate}
       />
     );
   }
@@ -462,7 +463,7 @@ function PreviewBody({
       <SkillsView
         categories={data as SkillCategoryData[]}
         onFilterByStack={(stack) =>
-          onSendRaw(`/api/projects?stack=${encodeURIComponent(stack)}`, "GET")
+          onNavigate(`/api/projects?stack=${encodeURIComponent(stack)}`, "GET")
         }
       />
     );
@@ -655,24 +656,27 @@ export function ContactCompose({
   onSubmit,
   loading,
 }: {
-  onSubmit: (payload: { name: string; email: string; message: string }) => void;
+  onSubmit: (payload: ContactPayload) => void;
   loading: boolean;
 }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
+  const [trap, setTrap] = useState("");
   return (
     <form
       className="grid gap-3"
       onSubmit={(e) => {
         e.preventDefault();
-        onSubmit({ name, email, message });
+        onSubmit({ name, email, message, contact_ref: trap });
       }}
     >
       <div className="grid gap-2 sm:grid-cols-2">
         <Field label="name">
           <input
             required
+            maxLength={CONTACT_LIMITS.name}
+            autoComplete="name"
             value={name}
             onChange={(e) => setName(e.target.value)}
             className={inputClass}
@@ -682,6 +686,8 @@ export function ContactCompose({
           <input
             required
             type="email"
+            maxLength={CONTACT_LIMITS.email}
+            autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className={inputClass}
@@ -692,11 +698,23 @@ export function ContactCompose({
         <textarea
           required
           rows={5}
+          maxLength={CONTACT_LIMITS.message}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           className={cn(inputClass, "resize-y")}
         />
       </Field>
+      {/* Honeypot: out of sight, out of the tab order, ignored by autofill. */}
+      <input
+        type="text"
+        name="contact_ref"
+        value={trap}
+        onChange={(e) => setTrap(e.target.value)}
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        className="hidden"
+      />
       <div>
         <button
           type="submit"

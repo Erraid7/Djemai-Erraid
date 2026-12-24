@@ -93,16 +93,16 @@ export const projects: Project[] = [
     name: "Khatma",
     role: "Solo Full-Stack Developer",
     pinned: true,
-    status: { kind: "demo", label: "Demo live · V1 soon" },
+    status: { kind: "live", label: "V1 live · redesign underway" },
     summary:
-      "A Quran memorization platform I'm building solo. A frontend demo of the full vision is live; V1, the self-managed student workflow on a real backend, launches soon.",
+      "A Quran memorization platform I'm building solo. V1, the self-managed student workflow on a real backend, is live — and I'm now redesigning it from the ground up.",
     metrics: [
       { value: "500+", label: "V1 backend tests" },
       { value: "22", label: "data models" },
     ],
     bullets: [
       "Designed around trust: every teacher must pass a strict ijaza-verification process, reviewed by admins, before supervising any student.",
-      "Shipped a frontend-only demo of the complete platform — every role, running on an in-browser mock engine — so anyone can explore the whole product without an account.",
+      "Prototyped the complete platform first as a frontend-only demo — every role, running on an in-browser mock engine — then shipped V1 on a real backend.",
       "Built the V1 backend for the self-managed student workflow on Fastify, Prisma, and PostgreSQL: session-based auth with Argon2 hashing, 22 data models, and 500+ automated tests.",
       "An installable PWA whose relational core — plans, daily logs, revision cycles, progress tracking — makes it the most architecturally demanding project I've built solo.",
     ],
@@ -115,25 +115,17 @@ export const projects: Project[] = [
     links: {
       live: {
         available: true,
-        label: "Live demo",
-        url: "https://khatma-frontend-git-demo-v0-erraid7s-projects.vercel.app/",
+        label: "Live V1",
+        url: "https://khatma-frontend-self.vercel.app/",
       },
       github: {
         available: false,
-        reason: "Private repository — the live demo shows the product.",
+        reason: "Private repository — the live site shows the product.",
       },
       demoVideo: { available: false, reason: "No demo recording yet — check back soon." },
-      // Flip to `available: true` and add the `url` once V1 is hosted.
-      extra: [
-        {
-          label: "V1 · self-managed students",
-          available: false,
-          reason: "launching soon",
-        },
-      ],
     },
     docsMarkdown:
-      "## Khatma\n\nKhatma is a Quran memorization platform I'm designing and building alone — architecture, schema, backend, and frontend.\n\nIt's built around everyone involved in memorization: the hafiz (student) following a proven memorization plan, the teacher reviewing and guiding that progress, the parent keeping track, and the admin overseeing the structure. Its core differentiator is trust: every teacher must pass a strict **ijaza-verification** process, reviewed by admins, before they're allowed to supervise a student.\n\nThere are two ways to see it. The **live demo** is a frontend-only build of the complete vision — every role, running on an in-browser mock engine — so anyone can walk through the product without an account. **V1**, launching soon, is the first release on the real backend and covers the self-managed student workflow: plans, daily logs, revision cycles, and progress tracking. Teachers, parents, and a native app are planned for V2.\n\nThe V1 backend runs on Fastify, Prisma, and PostgreSQL, with session-based authentication, Argon2 password hashing, and 500+ automated tests. The hardest part wasn't any single feature — it was keeping 22 interdependent data models and all the role-specific logic coherent as the platform grew.",
+      "## Khatma\n\nKhatma is a Quran memorization platform I'm designing and building alone — architecture, schema, backend, and frontend.\n\nIt's built around everyone involved in memorization: the hafiz (student) following a proven memorization plan, the teacher reviewing and guiding that progress, the parent keeping track, and the admin overseeing the structure. Its core differentiator is trust: every teacher must pass a strict **ijaza-verification** process, reviewed by admins, before they're allowed to supervise a student.\n\nIt started as a frontend-only demo of the complete vision — every role, running on an in-browser mock engine. **V1 is now live**: the first release on the real backend, covering the self-managed student workflow — plans, daily logs, revision cycles, and progress tracking. I'm now redesigning the product from the ground up. Teachers, parents, and a native app are planned for V2.\n\nThe V1 backend runs on Fastify, Prisma, and PostgreSQL, with session-based authentication, Argon2 password hashing, and 500+ automated tests. The hardest part wasn't any single feature — it was keeping 22 interdependent data models and all the role-specific logic coherent as the platform grew.",
   },
   {
     id: 3,

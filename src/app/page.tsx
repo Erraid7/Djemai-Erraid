@@ -20,6 +20,17 @@ import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { profile } from "@/lib/seed/profile";
 
+/**
+ * POST endpoints that need a form filled in first. Navigating to one opens its
+ * composer; only submitting that form sends the request.
+ */
+function hasComposer(method: HttpMethod, url: string) {
+  return (
+    method === "POST" &&
+    (url.startsWith("/api/contact") || url.startsWith("/api/auth/login"))
+  );
+}
+
 export default function Home() {
   const client = useApiClient();
   const { method, url, response, loading, lastProjectsListIds, setMethod, setUrl, send } =
@@ -70,11 +81,42 @@ export default function Home() {
     [send, record, syncHash],
   );
 
+  const openComposer = useCallback(
+    (u: string, m: HttpMethod) => {
+      setMethod(m);
+      setUrl(u);
+      setTab("body");
+    },
+    [setMethod, setUrl],
+  );
+
+  /** Go to an endpoint from anywhere in the UI (sidebar, palette, buttons). */
+  const navigate = useCallback(
+    (u: string, m: HttpMethod) => {
+      setMobileNavOpen(false);
+      if (hasComposer(m, u)) {
+        openComposer(u, m);
+        syncHash(m, u);
+        return;
+      }
+      setTab("params");
+      void run(u, m);
+    },
+    [openComposer, run, syncHash],
+  );
+
   // Boot into whatever the hash asks for, falling back to home.
   useEffect(() => {
     const initial = parseHash(window.location.hash);
     if (initial) {
       hashInitialised.current = true;
+      if (hasComposer(initial.method, initial.url)) {
+        // Intentional: the hash only exists client-side, so a deep link to a
+        // form has to be resolved in an effect on mount, not during render.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        openComposer(initial.url, initial.method);
+        return;
+      }
       fromHash.current = true;
       void run(initial.url, initial.method);
     } else {
@@ -88,13 +130,17 @@ export default function Home() {
     function onPop() {
       const route = parseHash(window.location.hash);
       if (!route) return;
+      if (hasComposer(route.method, route.url)) {
+        openComposer(route.url, route.method);
+        return;
+      }
       fromHash.current = true;
       setTab("params");
       void run(route.url, route.method);
     }
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
-  }, [run]);
+  }, [run, openComposer]);
 
   const isProjectResponse = useMemo(
     () =>
@@ -117,27 +163,6 @@ export default function Home() {
     currentProjectId !== null &&
     lastProjectsListIds.length > 1;
 
-  async function handleSelect(m: HttpMethod, u: string, locked?: boolean) {
-    setTab("params");
-    setMobileNavOpen(false);
-    if (locked) {
-      // Locked = login endpoint; move to Body tab so user sees the joke button.
-      setMethod(m);
-      setUrl(u);
-      setTab("body");
-      syncHash(m, u);
-      return;
-    }
-    if (m === "GET") {
-      await run(u, m);
-    } else {
-      setMethod(m);
-      setUrl(u);
-      setTab("body");
-      syncHash(m, u);
-    }
-  }
-
   async function handleSend() {
     if (method === "POST" && url.startsWith("/api/contact")) {
       // Nudge the user to submit the form instead of sending an empty body.
@@ -149,9 +174,7 @@ export default function Home() {
 
   const showTests = !!response?.tests && response.tests.length > 0;
   // Endpoints whose Body tab holds a real composer worth pointing at.
-  const hasBodyComposer =
-    method === "POST" &&
-    (url.startsWith("/api/contact") || url.startsWith("/api/auth/login"));
+  const hasBodyComposer = hasComposer(method, url);
 
   return (
     <div className="relative grid h-screen w-full grid-cols-1 md:grid-cols-[260px_1fr] lg:grid-cols-[280px_1fr]">
@@ -170,7 +193,7 @@ export default function Home() {
         <Sidebar
           currentUrl={url}
           currentMethod={method}
-          onSelect={handleSelect}
+          onSelect={(m, u) => navigate(u, m)}
           secretsFound={discovery.secretsFound}
           discoveredCount={discovery.count}
           discoveredTotal={discovery.total}
@@ -194,7 +217,7 @@ export default function Home() {
               <Sidebar
                 currentUrl={url}
                 currentMethod={method}
-                onSelect={handleSelect}
+                onSelect={(m, u) => navigate(u, m)}
                 secretsFound={discovery.secretsFound}
                 discoveredCount={discovery.count}
                 discoveredTotal={discovery.total}
@@ -260,7 +283,7 @@ export default function Home() {
           method={method}
           onOpenProject={(id) => void run(`/api/projects/${id}`, "GET")}
           onExpand={() => setModalOpen(true)}
-          onSendRaw={(u, m, b) => void run(u, m, b)}
+          onNavigate={navigate}
         />
 
         {showTests ? <TestsStrip tests={response!.tests} /> : null}
@@ -285,10 +308,7 @@ export default function Home() {
       <CommandPalette
         open={paletteOpen}
         onOpenChange={setPaletteOpen}
-        onRun={(u, m) => {
-          setTab("params");
-          void run(u, m);
-        }}
+        onRun={navigate}
       />
 
       <DiscoveryToast

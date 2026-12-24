@@ -145,3 +145,20 @@ export function matchesTech(skill: Skill, tech: string): boolean {
   if (skill.name.toLowerCase() === t) return true;
   return (skill.aliases ?? []).some((a) => a.toLowerCase() === t);
 }
+
+/**
+ * Does a project's stack satisfy a `?stack=` query?
+ *
+ * A known skill name uses the same matcher as the counts on the Skills page,
+ * so a badge saying "4 projects" always opens exactly those 4. Anything else
+ * is treated as free text: "express" still finds "Express.js".
+ */
+export function stackMatches(stack: string[], query: string): boolean {
+  const q = query.trim().toLowerCase();
+  const skill = skillCategories
+    .flatMap((c) => c.items)
+    .find((s) => s.name.toLowerCase() === q);
+  return stack.some((tech) =>
+    skill ? matchesTech(skill, tech) : tech.toLowerCase().includes(q),
+  );
+}

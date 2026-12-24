@@ -44,18 +44,11 @@ export default function Home() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
 
-  // Set while navigation originated from the hash (back/forward, or a pasted
-  // deep link) so the resulting request doesn't push a duplicate entry.
-  const fromHash = useRef(false);
   const hashInitialised = useRef(false);
 
   const syncHash = useCallback((m: HttpMethod, u: string) => {
     const desired = formatHash(m, u);
     if (window.location.hash === desired) return;
-    if (fromHash.current) {
-      fromHash.current = false;
-      return;
-    }
     if (!hashInitialised.current) {
       hashInitialised.current = true;
       window.history.replaceState(null, "", desired);
@@ -65,20 +58,29 @@ export default function Home() {
   }, []);
 
   /**
-   * Single funnel for every request in the app. Everything that fires a
-   * request goes through here so discovery tracking and deep-link syncing
-   * can't be forgotten at one of the many call sites.
+   * Fire a request without touching the address bar. Only for requests that
+   * came *from* the address bar (deep link, back/forward); use `run` otherwise.
+   */
+  const load = useCallback(
+    async (u: string, m: HttpMethod, body?: unknown) => {
+      const result = await send(u, m, body);
+      if (result) record(m, u, result.status);
+    },
+    [send, record],
+  );
+
+  /**
+   * Funnel for every request a visitor makes from the UI, so discovery
+   * tracking and deep-link syncing can't be forgotten at a call site. The
+   * address bar updates first: waiting for the response would let a slow one
+   * overwrite wherever the visitor has gone since.
    */
   const run = useCallback(
     async (u: string, m: HttpMethod, body?: unknown) => {
-      const result = await send(u, m, body);
-      if (result) {
-        record(m, u, result.status);
-        syncHash(m, u);
-      }
-      return result;
+      syncHash(m, u);
+      await load(u, m, body);
     },
-    [send, record, syncHash],
+    [load, syncHash],
   );
 
   const openComposer = useCallback(
@@ -117,8 +119,7 @@ export default function Home() {
         openComposer(initial.url, initial.method);
         return;
       }
-      fromHash.current = true;
-      void run(initial.url, initial.method);
+      void load(initial.url, initial.method);
     } else {
       void run("/api/home", "GET");
     }
@@ -134,13 +135,12 @@ export default function Home() {
         openComposer(route.url, route.method);
         return;
       }
-      fromHash.current = true;
       setTab("params");
-      void run(route.url, route.method);
+      void load(route.url, route.method);
     }
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
-  }, [run, openComposer]);
+  }, [load, openComposer]);
 
   const isProjectResponse = useMemo(
     () =>
@@ -177,7 +177,7 @@ export default function Home() {
   const hasBodyComposer = hasComposer(method, url);
 
   return (
-    <div className="relative grid h-screen w-full grid-cols-1 md:grid-cols-[260px_1fr] lg:grid-cols-[280px_1fr]">
+    <div className="relative grid h-screen w-full grid-cols-1 md:grid-cols-[280px_1fr]">
       {/* Ambient shell. Fixed and behind everything, so panels read as layers
           floating over a lit space rather than as one flat dark fill. */}
       <div aria-hidden className="pointer-events-none fixed inset-0 -z-10">
@@ -201,7 +201,7 @@ export default function Home() {
         />
       </div>
 
-      <main className="flex min-h-0 flex-col">
+      <main className="flex min-h-0 min-w-0 flex-col">
         <div className="flex items-center gap-2 border-b border-border bg-surface px-3 py-2 md:hidden">
           <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
             <button

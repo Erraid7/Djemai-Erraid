@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import type { ApiEnvelope } from "@/lib/types";
 
 export type HttpMethod = "GET" | "POST";
@@ -21,10 +21,15 @@ export function useApiClient(): ApiClientState {
   const [loading, setLoading] = useState(false);
   const [lastProjectsListIds, setLastProjectsListIds] = useState<number[]>([]);
 
+  // Only the most recent request may update the UI, so a slow early response
+  // can't replace the page a visitor has since moved on to.
+  const latest = useRef(0);
+
   const send = useCallback(
     async (overrideUrl?: string, overrideMethod?: HttpMethod, body?: unknown) => {
       const targetUrl = overrideUrl ?? url;
       const targetMethod = overrideMethod ?? method;
+      const requestId = ++latest.current;
       setUrl(targetUrl);
       setMethod(targetMethod);
       setLoading(true);
@@ -63,6 +68,8 @@ export function useApiClient(): ApiClientState {
           },
         };
       }
+      if (requestId !== latest.current) return null;
+
       const time = Math.round(
         (typeof performance !== "undefined" ? performance.now() : Date.now()) - t0,
       );

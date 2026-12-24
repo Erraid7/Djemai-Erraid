@@ -74,7 +74,7 @@ export function ProjectPreview({
       <div className={cn("grid gap-5 px-5 py-5", !compact && "lg:grid-cols-5")}>
         {/* Media */}
         <div
-          className={cn("animate-fade-up", !compact && "lg:col-span-3")}
+          className={cn("animate-fade-up min-w-0", !compact && "lg:col-span-3")}
           style={{ animationDelay: "60ms" }}
         >
           {/* Keyed on the project so switching projects gets a fresh gallery

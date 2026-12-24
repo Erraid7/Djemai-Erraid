@@ -3,6 +3,7 @@ import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { CustomCursor } from "@/components/client/CustomCursor";
 import { PreloadResources } from "@/components/client/PreloadResources";
+import { SITE_URL } from "@/lib/site";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -16,7 +17,6 @@ const jetbrainsMono = JetBrains_Mono({
   weight: ["400", "500", "600"],
 });
 
-const SITE_URL = "https://djemai-erraid.vercel.app/";
 const NAME = "DJEMAI Mohamed Erraid";
 const DESCRIPTION =
   "DJEMAI Mohamed Erraid -- freelance full-stack web developer and 4th-year Software Engineering (SIL) student at ESI Algiers. Portfolio built as a real API client: browse projects like ESI Flow, Khatma, and PharmaFlow.";
@@ -92,8 +92,13 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className="dark">
-      <body className={`${inter.variable} ${jetbrainsMono.variable} antialiased`}>
+    // The font variables have to sit on <html>: Tailwind's theme resolves
+    // --font-sans/--font-mono at :root, where variables set on <body> don't exist.
+    <html
+      lang="en"
+      className={`dark ${inter.variable} ${jetbrainsMono.variable}`}
+    >
+      <body className="antialiased">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}

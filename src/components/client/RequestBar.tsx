@@ -101,7 +101,7 @@ export function RequestBar({
       </div>
 
       <form
-        className="flex flex-1 items-stretch gap-2"
+        className="flex min-w-0 flex-1 items-stretch gap-2"
         onSubmit={(e) => {
           e.preventDefault();
           onUrlChange(draft);
@@ -112,7 +112,7 @@ export function RequestBar({
       >
         <div
           className={cn(
-            "relative flex flex-1 items-center rounded-md border bg-input",
+            "relative flex min-w-0 flex-1 items-center rounded-md border bg-input",
             "transition-[border-color,box-shadow,background-color] duration-200 ease-(--e-out-quart)",
             focused
               ? "border-ring shadow-[0_0_0_3px_color-mix(in_oklab,var(--ring)_18%,transparent)]"
@@ -159,7 +159,7 @@ export function RequestBar({
           disabled={loading}
           title="Send request (Ctrl/⌘ + Enter)"
           className={cn(
-            "press group relative inline-flex shrink-0 items-center gap-2 overflow-hidden rounded-md px-4 text-base font-semibold",
+            "press group relative inline-flex shrink-0 items-center gap-2 overflow-hidden rounded-md px-3 text-base font-semibold sm:px-4",
             "bg-linear-to-b from-[color-mix(in_oklab,var(--primary)_92%,white)] to-primary text-primary-foreground",
             "shadow-(--glow-primary) hover:brightness-110",
             "disabled:cursor-not-allowed disabled:opacity-70 disabled:brightness-100",
@@ -179,7 +179,8 @@ export function RequestBar({
           ) : (
             <Send className="h-4 w-4 transition-transform duration-200 ease-(--e-out-quart) group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           )}
-          <span className="relative">Send</span>
+          {/* Icon-only on the narrowest phones, so the URL stays readable. */}
+          <span className="relative max-[359px]:sr-only">Send</span>
         </button>
       </form>
 

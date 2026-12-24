@@ -108,6 +108,13 @@ export function MediaGallery({
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   key={m.src}
+                  // On server-rendered pages the image can finish before React
+                  // attaches onLoad/onError, so settle it here instead.
+                  ref={(el) => {
+                    if (!el?.complete || loaded.has(k) || failed.has(k)) return;
+                    const settle = el.naturalWidth > 0 ? setLoaded : setFailed;
+                    settle((p) => new Set(p).add(k));
+                  }}
                   src={optimizedMedia(m.src)}
                   alt={m.alt}
                   decoding="async"

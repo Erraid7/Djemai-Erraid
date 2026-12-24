@@ -1,5 +1,6 @@
 import { profile } from "./profile";
 import { projects } from "./projects";
+import { publicProjects } from "@/lib/projects";
 import { skillCategories } from "./skills";
 
 // Statuses that mean "running somewhere right now". hosted-private counts:
@@ -14,6 +15,8 @@ const skillCount = skillCategories.reduce((n, c) => n + c.items.length, 0);
 // The home response -- a short, centered welcome. Distinct on purpose from
 // the About response: this one orients a first-time visitor, About tells
 // the longer personal story.
+export type HomeData = typeof home;
+
 export const home = {
   name: profile.name,
   role: profile.role,
@@ -30,9 +33,21 @@ export const home = {
     { value: "750+", label: "automated tests in my solo backends" },
     { value: String(skillCount), label: "technologies & practices" },
   ],
+  about: profile.bio[0]!,
+  projects: publicProjects.map(({ id, slug, name, summary, status }) => ({
+    id,
+    slug,
+    name,
+    summary,
+    status,
+  })),
+  cvUrl: profile.cvUrl,
   howToUse: [
     "Pick a request from the sidebar on the left (or the menu on mobile).",
     "Hit Send to see the response render below.",
     "Try editing the URL bar yourself -- some ids aren't pinned anywhere.",
   ],
 };
+
+/** Served by /api/home and rendered into the page's initial HTML. */
+export const homeEnvelope = { status: 200, statusText: "OK", data: home };

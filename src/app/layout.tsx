@@ -40,9 +40,6 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: NAME, url: SITE_URL }],
   creator: NAME,
-  alternates: {
-    canonical: SITE_URL,
-  },
   robots: {
     index: true,
     follow: true,
@@ -88,17 +85,33 @@ const personJsonLd = {
   },
 };
 
+/**
+ * Runs before first paint, on the home page only. The home response is in the
+ * HTML for search engines and fast loads, but two kinds of visit shouldn't see
+ * it flash by first: a first visit that opens on the boot sequence, and a deep
+ * link (`#GET:/...`) to some other response. The CSS is in globals.css.
+ */
+const PRE_PAINT = `if(location.pathname==="/")try{
+var c=document.documentElement.classList;
+if(!sessionStorage.getItem("boot-sequence-shown")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)c.add("boot-cover");
+if(location.hash&&location.hash!=="#GET:/api/home")c.add("deep-link");
+}catch(e){}`;
+
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     // The font variables have to sit on <html>: Tailwind's theme resolves
     // --font-sans/--font-mono at :root, where variables set on <body> don't exist.
+    // suppressHydrationWarning: PRE_PAINT adds classes here before React loads.
     <html
+      suppressHydrationWarning
+      data-scroll-behavior="smooth"
       lang="en"
       className={`dark ${inter.variable} ${jetbrainsMono.variable}`}
     >
       <body className="antialiased">
+        <script dangerouslySetInnerHTML={{ __html: PRE_PAINT }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}

@@ -1,4 +1,4 @@
-import { GraduationCap, Mail, MapPin, Github, Linkedin } from "lucide-react";
+import { Download, GraduationCap, Mail, MapPin, Github, Linkedin } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 
 type AboutData = {
@@ -11,6 +11,7 @@ type AboutData = {
   location?: string;
   seeking?: string;
   email?: string;
+  cvUrl?: string;
   github?: string;
   linkedin?: string;
   bio: string[];
@@ -156,6 +157,11 @@ export function AboutView({ data }: { data: AboutData }) {
             <a href={`mailto:${data.email}`} className={contactLinkClass}>
               <Mail className="h-3.5 w-3.5 text-primary transition-transform duration-300 ease-(--e-spring) group-hover:scale-115" />{" "}
               Email
+            </a>
+          )}
+          {data.cvUrl && (
+            <a href={data.cvUrl} download className={contactLinkClass}>
+              <Download className="h-3.5 w-3.5 text-primary" /> Download CV
             </a>
           )}
           {data.github && (

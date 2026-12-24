@@ -8,16 +8,25 @@ export type ApiClientState = {
   url: string;
   response: ApiEnvelope<unknown> | null;
   loading: boolean;
+  /** Changes with each new response; 0 while showing the server-rendered one. */
+  responseId: number;
+  /** Drop the current response, e.g. when a deep link replaces the home page. */
+  clear: () => void;
   lastProjectsListIds: number[];
   setMethod: (m: HttpMethod) => void;
   setUrl: (u: string) => void;
   send: (overrideUrl?: string, overrideMethod?: HttpMethod, body?: unknown) => Promise<ApiEnvelope<unknown> | null>;
 };
 
-export function useApiClient(): ApiClientState {
+export function useApiClient(
+  initialResponse: ApiEnvelope<unknown>,
+): ApiClientState {
   const [method, setMethod] = useState<HttpMethod>("GET");
   const [url, setUrl] = useState("/api/home");
-  const [response, setResponse] = useState<ApiEnvelope<unknown> | null>(null);
+  const [response, setResponse] = useState<ApiEnvelope<unknown> | null>(
+    initialResponse,
+  );
+  const [responseId, setResponseId] = useState(0);
   const [loading, setLoading] = useState(false);
   const [lastProjectsListIds, setLastProjectsListIds] = useState<number[]>([]);
 
@@ -76,6 +85,11 @@ export function useApiClient(): ApiClientState {
       const size = new Blob([JSON.stringify(json)]).size;
       const enriched: ApiEnvelope<unknown> = { ...json, _meta: { time, size } };
       setResponse(enriched);
+      // The first real /api/home response matches what the server rendered.
+      // Keeping the id at 0 then avoids replaying the page's entrance.
+      const unchanged =
+        JSON.stringify(json.data) === JSON.stringify(initialResponse.data);
+      setResponseId((id) => (id === 0 && unchanged ? 0 : id + 1));
 
       // Cache the numeric ids returned by GET /api/projects so the modal's
       // arrow navigation can iterate through the full list (pinned + hidden).
@@ -93,14 +107,21 @@ export function useApiClient(): ApiClientState {
       setLoading(false);
       return enriched;
     },
-    [method, url],
+    [method, url, initialResponse],
   );
+
+  const clear = useCallback(() => {
+    setResponse(null);
+    setResponseId((id) => id + 1);
+  }, []);
 
   return {
     method,
     url,
     response,
     loading,
+    responseId,
+    clear,
     lastProjectsListIds,
     setMethod,
     setUrl,

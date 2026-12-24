@@ -1,13 +1,8 @@
 import type { MetadataRoute } from "next";
+import { projectPath, publicProjects } from "@/lib/projects";
 import { SITE_URL } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [
-    {
-      url: SITE_URL,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 1,
-    },
-  ];
+  const paths = ["", "/projects", ...publicProjects.map(projectPath)];
+  return paths.map((path) => ({ url: `${SITE_URL}${path}` }));
 }

@@ -465,3 +465,23 @@
   }
   .spotlight-layer { display: none; }
 }
+
+/* ---------------------------------------------------------------------------
+   Pre-paint guards, set by the inline script in app/layout.tsx
+--------------------------------------------------------------------------- */
+
+/* Holds a plain backdrop until BootSequence mounts and takes over. Lifts by
+   itself after a few seconds, so a failed script can't leave a blank page. */
+.boot-cover::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: var(--background);
+  animation: boot-cover-lift 0s 4s forwards;
+}
+@keyframes boot-cover-lift {
+  to { visibility: hidden; }
+}
+
+.deep-link [data-initial-response] { visibility: hidden; }

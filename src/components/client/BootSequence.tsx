@@ -1,12 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { collections } from "@/lib/collections";
 import { cn } from "@/lib/utils";
+
+const REQUEST_COUNT = collections.reduce((n, c) => n + c.items.length, 0);
 
 const LINES = [
   "Connecting to erraid.api ...",
   "Authenticating session ... ok",
-  "Loading collections (7) ...",
+  `Loading ${REQUEST_COUNT} requests ...`,
   "Ready.",
 ];
 
@@ -39,6 +42,11 @@ export function BootSequence() {
     sessionStorage.setItem(SESSION_KEY, "1");
     setVisible(true);
   }, []);
+
+  // The overlay is on screen now, so the pre-paint cover can go.
+  useEffect(() => {
+    if (visible) document.documentElement.classList.remove("boot-cover");
+  }, [visible]);
 
   useEffect(() => {
     if (!visible || exiting) return;

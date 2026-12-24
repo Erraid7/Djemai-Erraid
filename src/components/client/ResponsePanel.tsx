@@ -25,6 +25,7 @@ import { ProjectPreview } from "./ProjectPreview";
 import { ProjectListPreview } from "./ProjectListPreview";
 import { ServicesView } from "./ServicesView";
 import { SkillsView, type SkillCategoryData } from "./SkillsView";
+import type { HomeData } from "@/lib/seed/home";
 import type { Service } from "@/lib/seed/services";
 import { HomeView } from "./HomeView";
 import { AboutView } from "./AboutView";
@@ -36,6 +37,7 @@ type Mode = "preview" | "pretty";
 
 export function ResponsePanel({
   response,
+  responseId,
   loading,
   onOpenProject,
   onExpand,
@@ -43,6 +45,8 @@ export function ResponsePanel({
   method,
 }: {
   response: ApiEnvelope<unknown> | null;
+  /** 0 while showing the server-rendered response, then changes with each one. */
+  responseId: number;
   loading: boolean;
   method: HttpMethod;
   onOpenProject: (id: number) => void;
@@ -53,7 +57,7 @@ export function ResponsePanel({
 
   // Identity of the current render, so switching responses remounts the body
   // and replays its entrance instead of swapping content in place.
-  const renderKey = `${response?.status ?? "none"}-${response?._meta?.time ?? 0}`;
+  const renderKey = responseId;
 
   return (
     <section className="relative flex min-h-0 flex-1 flex-col">
@@ -112,12 +116,14 @@ export function ResponsePanel({
       </header>
 
       <div
+        data-initial-response={responseId === 0 ? "" : undefined}
         className={cn(
           "min-h-0 flex-1 overflow-y-auto",
           // Fade the whole body slightly while a follow-up request is in
           // flight: clearly "stale" without the jarring blank of a full reset.
           "transition-opacity duration-200",
-          loading && response ? "opacity-55" : "opacity-100",
+          // Not on first load, where the page is already showing the answer.
+          loading && response && responseId > 0 ? "opacity-55" : "opacity-100",
         )}
       >
         {loading && !response ? (
@@ -430,17 +436,7 @@ function PreviewBody({
   if (isRecord(data) && "howToUse" in data && "tagline" in data) {
     return (
       <HomeView
-        data={
-          data as {
-            name: string;
-            role: string;
-            photoUrl?: string;
-            status: string;
-            tagline: string;
-            stats?: { value: string; label: string }[];
-            howToUse: string[];
-          }
-        }
+        data={data as HomeData}
         onNavigate={onNavigate}
       />
     );
@@ -544,6 +540,7 @@ type ProfileShape = {
   seeking?: string;
   email?: string;
   phone?: string;
+  cvUrl?: string;
   github?: string;
   linkedin?: string;
   bio: string[];

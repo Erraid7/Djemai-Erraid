@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { BookOpen, ChevronDown, EyeOff, Maximize2, Pin } from "lucide-react";
+import Link from "next/link";
+import { BookOpen, ChevronDown, EyeOff, FileText, Maximize2, Pin } from "lucide-react";
+import { projectPath } from "@/lib/projects";
 import type { Project } from "@/lib/types";
 import { MediaGallery } from "./MediaGallery";
 import { LinkButtons } from "./LinkButtons";
@@ -59,6 +61,16 @@ export function ProjectPreview({
             {project.role}
           </div>
         </div>
+        {/* Hidden projects have no public page to link to. */}
+        {project.pinned ? (
+          <Link
+            href={projectPath(project)}
+            className="press relative hidden shrink-0 items-center gap-1.5 rounded-md border border-border bg-surface-2 px-2.5 py-1.5 text-sm text-muted-foreground hover:border-ring hover:bg-surface-3 hover:text-foreground sm:inline-flex"
+          >
+            <FileText className="h-3.5 w-3.5" />
+            Page
+          </Link>
+        ) : null}
         {onExpand ? (
           <button
             type="button"

@@ -14,6 +14,9 @@ export const profile = {
   phone: "+213 776 262 511",
   github: "https://github.com/Erraid7",
   linkedin: "https://www.linkedin.com/in/djemai-mohamed-erraid-3835862b8/",
+  // Turns on the "Download CV" buttons. Put the PDF in public/ and set this to
+  // its path, e.g. "/djemai-mohamed-erraid-cv.pdf".
+  cvUrl: undefined as string | undefined,
   bio: [
     "Freelance full-stack web developer and 4th-year Software Engineering (SIL) student at ESI Algiers, shipping production systems rather than class exercises — PharmaFlow runs in production for a real pharmacy, ESI Flow is a live multi-role platform I led, and Khatma is a Quran memorization platform I'm building solo.",
     "Most recently an AI/Backend engineering intern at Alias Agency (summer 2026). Before that, I served as president of CSE (Club Scientifique de l'ESI), a 1,000+ member student tech club with 10 departments, organized the DATAHACK hackathon series, and mentored at HACKIN and DevSprint.",

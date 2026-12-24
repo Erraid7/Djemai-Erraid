@@ -1,9 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { FolderGit2, Sparkles, Mail, ArrowUpRight } from "lucide-react";
+import Link from "next/link";
+import { FolderGit2, Sparkles, Mail, ArrowUpRight, Download } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import type { HttpMethod } from "@/hooks/useApiClient";
+import { projectPath } from "@/lib/projects";
+import type { HomeData } from "@/lib/seed/home";
+import { ProjectStatusBadge } from "./ProjectStatus";
 
 type Stat = { value: string; label: string };
 
@@ -18,18 +22,12 @@ function CountUpStat({ stat, delay }: { stat: Stat; delay: number }) {
   const match = stat.value.match(/^(\d+)(.*)$/);
   const target = match ? parseInt(match[1]!, 10) : null;
   const suffix = match ? match[2] : "";
-  const [display, setDisplay] = useState(target === null ? stat.value : 0);
+  // Starts at the real value so the server-rendered HTML is correct; the count
+  // only drops to 0 once the animation begins, while the card is still hidden.
+  const [display, setDisplay] = useState(target ?? stat.value);
 
   useEffect(() => {
-    if (target === null) return;
-    if (prefersReducedMotion()) {
-      // Intentional: skip the count-up animation entirely and just show the
-      // final value -- matchMedia is only available client-side, so this
-      // has to be decided in an effect on mount.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setDisplay(target);
-      return;
-    }
+    if (target === null || prefersReducedMotion()) return;
 
     let raf = 0;
     const startTimer = setTimeout(() => {
@@ -161,15 +159,7 @@ export function HomeView({
   data,
   onNavigate,
 }: {
-  data: {
-    name: string;
-    role: string;
-    photoUrl?: string;
-    status: string;
-    tagline: string;
-    howToUse: string[];
-    stats?: Stat[];
-  };
+  data: HomeData;
   onNavigate: (url: string, method: HttpMethod) => void;
 }) {
   const quickActions = [
@@ -263,6 +253,17 @@ export function HomeView({
                 </button>
               );
             })}
+            {data.cvUrl ? (
+              <a
+                href={data.cvUrl}
+                download
+                className="press animate-fade-up inline-flex items-center gap-2 rounded-full border border-border-strong bg-card px-4 py-2.5 text-sm font-medium text-foreground hover:-translate-y-0.5 hover:border-primary hover:bg-primary/10 hover:text-primary"
+                style={{ animationDelay: "900ms" }}
+              >
+                <Download className="h-4 w-4" />
+                Download CV
+              </a>
+            ) : null}
           </div>
 
           {/* howToUse ships in the /api/home payload; surfacing it here means
@@ -284,6 +285,42 @@ export function HomeView({
             </ol>
           )}
         </div>
+      </div>
+
+      <div className="relative z-10 mx-auto mt-14 max-w-4xl">
+        <p className="text-base leading-relaxed text-foreground/85">{data.about}</p>
+
+        <h2 className="mt-10 text-lg font-semibold text-foreground">
+          Selected projects
+        </h2>
+        <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+          {data.projects.map((p) => (
+            <li key={p.id}>
+              {/* A real link to the project's page, for search engines and new
+                  tabs. A plain click stays in the API client. */}
+              <Link
+                href={projectPath(p)}
+                prefetch={false}
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                  e.preventDefault();
+                  onNavigate(`/api/projects/${p.id}`, "GET");
+                }}
+                className="group block h-full rounded-xl border border-border bg-card p-4 transition-colors duration-200 hover:border-primary/50"
+              >
+                <span className="flex flex-wrap items-center gap-2">
+                  <span className="font-semibold text-foreground group-hover:text-primary">
+                    {p.name}
+                  </span>
+                  <ProjectStatusBadge status={p.status} size="sm" />
+                </span>
+                <span className="mt-1.5 block text-sm leading-relaxed text-muted-foreground">
+                  {p.summary}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );

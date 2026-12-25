@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { STARS, Tiles } from "@/components/site/Tiles";
 import { useClient } from "./ClientProvider";
+import { TileWake } from "./TileWake";
 
 /** Resolves once the page has finished changing, so nothing plays behind it. */
 async function pageSettled() {
@@ -37,6 +38,8 @@ export function LiveTiles() {
       className="tiles-page bottom-auto h-190 max-h-full"
       lit={answers}
       wave={answers ? { id: answers, star: (answers - 1) % STARS.length } : undefined}
-    />
+    >
+      <TileWake />
+    </Tiles>
   );
 }

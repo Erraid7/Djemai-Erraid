@@ -82,14 +82,19 @@ export default async function ProjectPage({ params }: Props) {
       <SystemMap map={study.map} />
     </section>
   ) : null;
-  const opening = project.media.length ? (
-    <Gallery project={project} />
-  ) : study.demo ? (
-    <section>
+  const media = project.media.length || !project.art ? project.media : [{ type: "image" as const, ...project.art }];
+  const demo = study.demo ? (
+    <section className={media.length ? "mt-14" : undefined}>
       <h2 className="text-3xl font-bold">{t.assistant.title}</h2>
       <p className="mt-2 mb-5 max-w-2xl text-lg text-muted-foreground">{t.assistant.text}</p>
       <TourAssistant />
     </section>
+  ) : null;
+  const opening = media.length || demo ? (
+    <>
+      {media.length ? <Gallery project={{ ...project, media }} /> : null}
+      {demo}
+    </>
   ) : null;
 
   return (

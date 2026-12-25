@@ -78,6 +78,7 @@ export const projects: Project[] = [
     ],
     media: [],
     art: { src: "/screenshots/ai-assistant-art.webp", alt: "Illustration: someone asks for a calm trip by the sea, and the assistant answers with three checked tours" },
+    mediaNote: "An illustration with made-up tours. The real assistant belongs to the client.",
     links: {
       live: { available: false, reason: "Client work, so there's no public demo." },
       github: { available: false, reason: "The code belongs to the client." },
@@ -228,6 +229,7 @@ export const projects: Project[] = [
     ],
     media: [],
     art: { src: "/screenshots/refactoring-swarm-art.webp", alt: "Illustration: the Auditor, the Fixer and the Judge work in a loop, and the Pylint score rises from 1.94 to 10" },
+    mediaNote: "An illustration. The code and the scores come from the project's own log.",
     links: {
       live: { available: false, reason: "It runs in a terminal, so there's nothing to host." },
       github: { available: true, url: "https://github.com/Erraid7/Refactoring-Swarm-Equipe-24" },

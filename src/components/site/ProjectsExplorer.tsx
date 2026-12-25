@@ -7,6 +7,7 @@ import { t } from "@/lib/i18n";
 import { stackMatches } from "@/lib/seed/skills";
 import type { Project } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { AlsoExplored } from "./AlsoExplored";
 import { ProjectCard } from "./ProjectCard";
 
 /**
@@ -67,7 +68,7 @@ export function ProjectsExplorer({ projects, tech }: { projects: Project[]; tech
       </div>
 
       {shown.length ? (
-        <ProjectGrid projects={shown} />
+        <ProjectGrid projects={shown} complete={!stack && !live} />
       ) : (
         <p className="mt-10 rounded-xl border border-dashed border-border-strong p-10 text-center text-lg text-muted-foreground">
           {t.projects.empty}
@@ -77,7 +78,8 @@ export function ProjectsExplorer({ projects, tech }: { projects: Project[]; tech
   );
 }
 
-export function ProjectGrid({ projects }: { projects: Project[] }) {
+/** `complete` when nothing is filtered out, which is when the smaller work is listed too. */
+export function ProjectGrid({ projects, complete = true }: { projects: Project[]; complete?: boolean }) {
   return (
     <ul className="mt-8 grid gap-5 @2xl:grid-cols-2 @4xl:gap-6">
       {projects.map((p) => (
@@ -87,6 +89,11 @@ export function ProjectGrid({ projects }: { projects: Project[] }) {
           </li>
         </ViewTransition>
       ))}
+      {complete ? (
+        <li className="reveal">
+          <AlsoExplored />
+        </li>
+      ) : null}
     </ul>
   );
 }

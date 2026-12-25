@@ -7,9 +7,9 @@ export const OG_SIZE = { width: 1200, height: 630 };
 
 // Hex versions of the theme's oklch colours, which ImageResponse can't parse.
 const COLOR = {
-  background: "#07140f",
-  foreground: "#ecf4ef",
-  muted: "#a3b4ab",
+  background: "#101312",
+  foreground: "#f3f2ef",
+  muted: "#adafa9",
   primary: "#5fe0a0",
 };
 

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { projectPath } from "@/lib/projects";
 import { spotlightMove } from "@/lib/spotlight";
+import { starPath } from "@/lib/star";
 import { techIcon } from "@/lib/techIcons";
 import type { Project } from "@/lib/types";
 import { ProjectShot } from "./ProjectShot";
@@ -22,9 +23,12 @@ export function ProjectCard({
     <Link
       href={projectPath(project)}
       onPointerMove={spotlightMove}
-      className="glow group relative flex h-full flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-soft transition-[transform,box-shadow,border-color] duration-500 ease-out-expo hover:-translate-y-1 hover:border-border-strong hover:shadow-lift"
+      className="glow lean answers group relative flex h-full flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-soft hover:-translate-y-1 hover:border-primary hover:shadow-lift"
     >
       <ProjectShot project={project} className="h-48 @xl:h-52" />
+      <svg aria-hidden viewBox="0 0 40 40" className="answers-star absolute -end-5.5 -top-5.5 size-19 text-post">
+        <path d={starPath(20, 20, 20)} fill="currentColor" />
+      </svg>
       <div className="flex flex-1 flex-col p-5 @xl:p-6">
         <div className="flex items-start justify-between gap-3">
           <Heading className="text-2xl font-semibold">{project.name}</Heading>
@@ -39,10 +43,16 @@ export function ProjectCard({
             ))}
           </span>
         </div>
-        <p dir="ltr" className="mono mt-4 border-t border-border pt-3 text-xs text-muted-foreground">
-          <span className="font-semibold text-primary">GET</span> /api/projects/{project.id}
+        <p dir="ltr" className="mono mt-4 flex justify-between gap-3 border-t border-border pt-3 text-xs text-muted-foreground">
+          <span>
+            <span className="font-semibold text-primary">GET</span> /api/projects/{project.id}
+          </span>
+          <span aria-hidden className="answers-ok text-primary">
+            200 OK
+          </span>
         </p>
       </div>
+      <span aria-hidden className="answers-bar absolute inset-x-0 bottom-0 h-0.75 bg-primary" />
     </Link>
   );
 }

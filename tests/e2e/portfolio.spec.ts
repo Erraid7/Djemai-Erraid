@@ -285,6 +285,35 @@ test("leadership numbers count up to their real value", async ({ page }) => {
   await expect(card).toHaveText(/^1,000\+1,000\+members/);
 });
 
+test("the star under the mouse lights up, then fades once it leaves", async ({ page }) => {
+  await page.goto("/services");
+  await expect(response(page)).toContainText("200");
+  const box = (await page.locator(".tiles-page").boundingBox())!;
+  const spark = page.locator(".tile-spark");
+  await page.mouse.move(box.x + box.width - 150, box.y + 60);
+  await expect(page.locator(".tile-spark-on")).toHaveCount(1);
+  await expect(page.locator(".tile-wake-on")).toHaveCount(1);
+  await page.mouse.move(5, 5);
+  await expect(page.locator(".tile-wake-on")).toHaveCount(0);
+  await expect(spark).toHaveCount(0);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.mouse.move(box.x + box.width - 150, box.y + 60);
+  await page.waitForTimeout(100);
+  await expect(spark).toHaveCount(0);
+});
+
+test("a project card answers when it is pointed at", async ({ page }) => {
+  await page.goto("/projects");
+  const card = page.getByRole("main").getByRole("link", { name: /PharmaFlow/ }).first();
+  const answer = card.locator(".answers-ok");
+  await expect(answer).toHaveCSS("opacity", "0");
+  await card.hover();
+  await expect(answer).toHaveCSS("opacity", "1");
+  await page.mouse.move(5, 5);
+  await expect(answer).toHaveCSS("opacity", "0");
+});
+
 test("each request that succeeds lights a star in the tiles", async ({ page }) => {
   const stars = page.locator(".tiles-page > svg:first-child > g");
   await page.goto("/about");
@@ -400,7 +429,10 @@ test.describe("projects", () => {
     await expect(page).toHaveURL(/stack=PostgreSQL/);
     await expect(page.getByRole("status").filter({ hasText: "4 projects" })).toBeVisible();
     await expect(address(page)).toHaveValue("/api/projects?stack=PostgreSQL");
+    const explored = page.getByRole("heading", { name: "Also explored" });
+    await expect(explored).toBeHidden();
     await page.getByRole("button", { name: "Show all projects" }).click();
+    await expect(explored).toBeVisible();
     await expect(page.getByRole("status").filter({ hasText: "9 projects" })).toBeVisible();
   });
 
@@ -408,7 +440,7 @@ test.describe("projects", () => {
     await page.goto("/projects");
     await page.getByRole("main").getByRole("link", { name: /Khatma/ }).click();
     await expect(title(page, "Khatma")).toBeVisible();
-    await page.getByRole("button", { name: "Enlarge screenshot" }).click();
+    await page.getByRole("button", { name: "Enlarge picture" }).click();
     const viewer = page.getByRole("dialog");
     await expect(viewer).toContainText("Khatma home");
     await page.keyboard.press("ArrowRight");
@@ -446,6 +478,7 @@ test.describe("projects", () => {
   test("the agents' run can be stepped through", async ({ page }) => {
     await page.goto("/projects/refactoring-swarm");
     const main = page.getByRole("main");
+    await expect(main.getByRole("img", { name: /^Illustration: the Auditor/ })).toBeVisible();
     await expect(main.getByText("1.94/10")).toBeVisible();
     await main.getByRole("button", { name: /^Step 6 of 6/ }).click();
     await expect(main.getByText("10/10")).toBeVisible();
@@ -523,7 +556,8 @@ test.describe("without JavaScript", () => {
 
   test("all projects are listed, and each has its story and metadata", async ({ page }) => {
     await page.goto("/projects");
-    await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(9);
+    await expect(page.getByRole("main").getByRole("link", { name: /GET \/api\/projects\/\d/ })).toHaveCount(9);
+    await expect(page.getByRole("heading", { name: "Also explored" })).toBeVisible();
     await page.goto("/projects/khatma");
     await expect(page).toHaveTitle(/^Khatma/);
     await expect(page.getByRole("heading", { name: "The problem" })).toBeVisible();

@@ -6,10 +6,10 @@
 /*
  * Design system.
  *
- * Two themes built from the same roles. Neutrals carry a slight green cast so
- * the brand green sits in them naturally. Colour has meaning taken from the
- * API idea: green is GET / success / "go", amber is POST, i.e. sending me
- * something. Screenshots bring every other colour, through each project's tint.
+ * Two themes built from the same roles. Neutrals are close to grey, so that
+ * green stays for what can be pressed or went well: GET, success, "go". Amber
+ * is POST, i.e. sending me something, and the one accent: key words and lit
+ * stars. Screenshots bring every other colour, through each project's tint.
  */
 
 @theme inline {
@@ -56,14 +56,14 @@
 
 :root {
   color-scheme: light;
-  --background: oklch(0.973 0.006 160);
-  --foreground: oklch(0.235 0.025 165);
-  --surface: oklch(0.995 0.002 160);
-  --surface-2: oklch(0.95 0.009 160);
-  --surface-3: oklch(0.915 0.013 160);
-  --muted-foreground: oklch(0.455 0.022 165);
-  --border: oklch(0.885 0.013 160);
-  --border-strong: oklch(0.76 0.02 160);
+  --background: oklch(0.977 0.004 85);
+  --foreground: oklch(0.23 0.01 170);
+  --surface: oklch(0.997 0.001 85);
+  --surface-2: oklch(0.955 0.005 85);
+  --surface-3: oklch(0.92 0.007 85);
+  --muted-foreground: oklch(0.455 0.012 170);
+  --border: oklch(0.89 0.007 85);
+  --border-strong: oklch(0.77 0.01 85);
 
   --primary: oklch(0.475 0.115 158);
   --primary-foreground: oklch(0.99 0.01 160);
@@ -72,27 +72,27 @@
   --danger: oklch(0.51 0.19 27);
 
   /* The highlighter stroke behind key words. */
-  --marker: oklch(0.88 0.13 155);
+  --marker: oklch(0.88 0.125 88);
 
   --json-key: oklch(0.45 0.1 230);
   --json-string: oklch(0.45 0.11 150);
   --json-number: oklch(0.48 0.12 55);
   --json-boolean: oklch(0.47 0.16 300);
 
-  --shadow-1: 0 1px 2px oklch(0.3 0.03 165 / 0.06), 0 6px 20px -8px oklch(0.3 0.03 165 / 0.14);
-  --shadow-2: 0 2px 6px oklch(0.3 0.03 165 / 0.07), 0 28px 56px -20px oklch(0.3 0.03 165 / 0.3);
+  --shadow-1: 0 1px 2px oklch(0.3 0.01 85 / 0.06), 0 6px 20px -8px oklch(0.3 0.01 85 / 0.14);
+  --shadow-2: 0 2px 6px oklch(0.3 0.01 85 / 0.07), 0 28px 56px -20px oklch(0.3 0.01 85 / 0.3);
 }
 
 .dark {
   color-scheme: dark;
-  --background: oklch(0.19 0.02 168);
-  --foreground: oklch(0.955 0.008 160);
-  --surface: oklch(0.228 0.022 168);
-  --surface-2: oklch(0.265 0.023 168);
-  --surface-3: oklch(0.31 0.025 168);
-  --muted-foreground: oklch(0.745 0.02 162);
-  --border: oklch(0.305 0.022 168);
-  --border-strong: oklch(0.43 0.026 168);
+  --background: oklch(0.182 0.005 190);
+  --foreground: oklch(0.96 0.004 90);
+  --surface: oklch(0.218 0.006 190);
+  --surface-2: oklch(0.255 0.007 190);
+  --surface-3: oklch(0.3 0.008 190);
+  --muted-foreground: oklch(0.75 0.008 120);
+  --border: oklch(0.3 0.007 190);
+  --border-strong: oklch(0.43 0.01 190);
 
   --primary: oklch(0.82 0.155 157);
   --primary-foreground: oklch(0.2 0.04 160);
@@ -100,7 +100,7 @@
   --post-foreground: oklch(0.22 0.04 75);
   --danger: oklch(0.73 0.16 25);
 
-  --marker: oklch(0.45 0.105 157);
+  --marker: oklch(0.5 0.105 72);
 
   --json-key: oklch(0.82 0.08 220);
   --json-string: oklch(0.84 0.13 150);
@@ -259,6 +259,10 @@
   .tiles-page {
     opacity: 0.4;
   }
+  /* Keeps the corner star above the first lines. */
+  .tiles-page > svg {
+    translate: 0 -1.5rem;
+  }
 }
 
 /* An answer lights a star, and the light spreads through the tiles around it. */
@@ -310,6 +314,49 @@
     opacity: 0;
   }
 }
+/* The first star of a visit: it turns into place, glows, and only then spreads. */
+.star-first {
+  animation: star-lit 1100ms 500ms var(--ease-spring) backwards, star-glow 3.4s 900ms ease-out;
+}
+.star-first .star-flash {
+  animation-duration: 3.4s;
+  animation-delay: 500ms;
+}
+@keyframes star-glow {
+  25% {
+    filter: drop-shadow(0 0 22px var(--post)) drop-shadow(0 0 6px var(--post));
+  }
+}
+.tile-wave-first {
+  animation-duration: 3.2s;
+  animation-delay: 1.1s;
+}
+
+/* The tiles around the mouse, and the stars it passes over (TileWake). */
+.tile-wake {
+  opacity: 0;
+  transition: opacity 500ms ease;
+  mask-image: radial-gradient(circle 250px at var(--x, 0) var(--y, 0), #000 15%, transparent);
+}
+.tile-wake-on {
+  opacity: 1;
+}
+.tile-spark {
+  fill: var(--post);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.55) rotate(-45deg);
+  transition:
+    opacity 1.5s ease,
+    transform 1.5s var(--ease-out-expo);
+}
+.tile-spark-on {
+  opacity: 0.34;
+  transform: none;
+  transition-duration: 150ms, 550ms;
+}
+
 [dir="rtl"] {
   --forward: -1;
 }
@@ -353,6 +400,71 @@
   opacity: 1;
 }
 
+/* A card leans towards the mouse; see lib/spotlight.ts. */
+.lean {
+  transition:
+    transform 500ms var(--ease-out-expo),
+    translate 500ms var(--ease-out-expo),
+    box-shadow 500ms var(--ease-out-expo),
+    border-color 300ms ease;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .lean:hover {
+    transform: perspective(1200px) rotateX(calc(var(--lean-y, 0) * -5deg)) rotateY(calc(var(--lean-x, 0) * 6deg));
+    transition-duration: 140ms, 500ms, 500ms, 300ms;
+  }
+}
+
+/* A card answers like a request: a line loads, then "200 OK". A star turns in. */
+.answers-star {
+  opacity: 0;
+  transform: scale(0.3) rotate(-60deg);
+  transition:
+    opacity 300ms ease,
+    transform 400ms var(--ease-out-expo);
+}
+.answers-bar {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 200ms ease;
+}
+.answers-ok {
+  opacity: 0;
+  transform: translateX(8px);
+  transition:
+    opacity 300ms ease,
+    transform 300ms var(--ease-out-expo);
+}
+[dir="rtl"] .answers-bar {
+  transform-origin: right;
+}
+.answers:focus-visible {
+  .answers-star,
+  .answers-bar,
+  .answers-ok {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (hover: hover) {
+  .answers:hover {
+    .answers-star {
+      opacity: 1;
+      transform: none;
+      transition: opacity 200ms ease, transform 600ms var(--ease-spring);
+    }
+    .answers-bar {
+      transform: none;
+      transition: transform 400ms cubic-bezier(0.3, 0.7, 0.3, 1);
+    }
+    .answers-ok {
+      opacity: 1;
+      transform: none;
+      transition-delay: 350ms;
+    }
+  }
+}
+
 .json-key { color: var(--json-key); }
 .json-string { color: var(--json-string); }
 .json-number { color: var(--json-number); }
@@ -362,13 +474,17 @@
 
 /* ------------------------------------------------------------------- Motion */
 
-/* Entrance on load. Stagger with style={{ "--i": n }}. */
+/* Entrance on load. Stagger with style={{ "--i": n }}. Add rise-seen to the first
+   words of a page: they move without fading, so they can be read at once. */
 .rise {
   animation: rise 700ms calc(var(--i, 0) * 70ms) var(--ease-out-expo) backwards;
 }
+.rise-seen {
+  --rise-from: 1;
+}
 @keyframes rise {
   from {
-    opacity: 0;
+    opacity: var(--rise-from, 0);
     transform: translateY(18px);
   }
 }
@@ -790,6 +906,7 @@
     animation-duration: 0.01ms !important;
     animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    /* Not merely short: visibility would then spread one level of elements a frame. */
+    transition: none !important;
   }
 }

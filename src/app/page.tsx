@@ -45,7 +45,7 @@ export default function HomePage() {
     <Page>
       <div className="grid items-center gap-x-10 gap-y-10 @3xl:grid-cols-[1.55fr_1fr]">
         <div>
-          <p className="rise flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px]">
+          <p className="rise rise-seen flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px]">
             <span className="font-semibold">{profile.name}</span>
             <span className="inline-flex items-center gap-2 font-medium text-primary">
               <span aria-hidden className="live-dot" />
@@ -53,12 +53,12 @@ export default function HomePage() {
             </span>
           </p>
           <h1
-            className="rise mt-4 text-[clamp(2.2rem,5.4cqi,3.6rem)] leading-[0.99] font-bold tracking-[-0.035em]"
+            className="rise rise-seen mt-4 text-[clamp(2.2rem,5.4cqi,3.6rem)] leading-[0.99] font-bold tracking-[-0.035em]"
             style={{ "--i": 1 } as React.CSSProperties}
           >
             {t.home.titleStart} <span className="marker">{t.home.titleMark}</span> {t.home.titleEnd}
           </h1>
-          <p className="rise mt-5 max-w-xl text-lg leading-relaxed text-muted-foreground" style={{ "--i": 2 } as React.CSSProperties}>
+          <p className="rise rise-seen mt-5 max-w-xl text-lg leading-relaxed text-muted-foreground" style={{ "--i": 2 } as React.CSSProperties}>
             {t.home.intro}
           </p>
           <div className="rise mt-7 flex flex-wrap gap-3" style={{ "--i": 3 } as React.CSSProperties}>

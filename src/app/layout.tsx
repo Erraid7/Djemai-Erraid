@@ -64,15 +64,12 @@ export const metadata: Metadata = {
     title: `${NAME} — Full-Stack Developer`,
     description: DESCRIPTION,
   },
-  icons: {
-    icon: "/favicon.ico"
-  },
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f4f8f5" },
-    { media: "(prefers-color-scheme: dark)", color: "#07140f" },
+    { media: "(prefers-color-scheme: light)", color: "#f9f7f4" },
+    { media: "(prefers-color-scheme: dark)", color: "#101312" },
   ],
 };
 

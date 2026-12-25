@@ -41,7 +41,7 @@ export default function AboutPage() {
         </header>
         {/* eslint-disable-next-line @next/next/no-img-element -- already compressed */}
         <img
-          src={profile.photoUrl}
+          src={profile.aboutPhotoUrl}
           // Otherwise every page that links here downloads it in advance.
           fetchPriority="low"
           alt={profile.name}

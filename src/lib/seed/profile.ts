@@ -2,6 +2,8 @@ export const profile = {
   name: "DJEMAI Mohamed Erraid",
   role: "Full-Stack Web Developer",
   photoUrl: "/portrait.webp",
+  /** Facing the visitor, for the About page. */
+  aboutPhotoUrl: "/smile.webp",
   /** The face alone, for small spots. A JPEG, because social cards can't read WebP. */
   avatarUrl: "/avatar.jpg",
   school: "ESI — École Nationale Supérieure d'Informatique, Algiers",

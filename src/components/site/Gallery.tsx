@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { ChevronLeft, ChevronRight, Maximize2, X } from "lucide-react";
 import { t } from "@/lib/i18n";
@@ -10,6 +10,34 @@ import { cn } from "@/lib/utils";
 import { Photo } from "./Photo";
 import { ShotFrame, tint } from "./ProjectShot";
 
+const sourceOf = (item: Project["media"][number]) => (item.type === "image" ? item.src : item.poster ?? "");
+
+/** Whether this visit already downloaded a photo, on a card for example. */
+const alreadyHere = (src: string) =>
+  typeof window !== "undefined" && performance.getEntriesByName(new URL(src, location.href).href).length > 0;
+
+/**
+ * The large photo's address. Coming from a card, its smaller photo shows at
+ * once, and the large one takes over when it arrives.
+ */
+function useLargePhoto(src: string) {
+  const large = optimizedMedia(src, 1600);
+  const small = optimizedMedia(src, 1100);
+  const [arrived, setArrived] = useState<string[]>([]);
+  const [startSmall] = useState(() => (!alreadyHere(large) && alreadyHere(small) ? small : null));
+  const waiting = startSmall === small && !arrived.includes(large);
+  useEffect(() => {
+    if (!waiting) return;
+    const image = new Image();
+    image.onload = () => setArrived((list) => [...list, large]);
+    image.src = large;
+    return () => {
+      image.onload = null;
+    };
+  }, [waiting, large]);
+  return waiting ? small : large;
+}
+
 /** A project's screenshots: one large, the rest as thumbnails, any of them full screen. */
 export function Gallery({ project }: { project: Project }) {
   const { media } = project;
@@ -18,6 +46,7 @@ export function Gallery({ project }: { project: Project }) {
   const [zoomed, setZoomed] = useState(false);
   const swipe = useRef<number | null>(null);
   const current = media[index]!;
+  const large = useLargePhoto(sourceOf(current));
   const many = media.length > 1;
   const step = (by: number) => setIndex((i) => (i + by + media.length) % media.length);
 
@@ -43,7 +72,7 @@ export function Gallery({ project }: { project: Project }) {
             <Photo
               key={current.src}
               name={project.slug}
-              src={optimizedMedia(current.type === "image" ? current.src : current.poster ?? "", 1600)}
+              src={large}
               alt={current.alt}
               width={1600}
               height={775}
@@ -74,7 +103,7 @@ export function Gallery({ project }: { project: Project }) {
                 )}
               >
                 <Photo
-                  src={optimizedMedia(item.type === "image" ? item.src : item.poster ?? "", 280)}
+                  src={optimizedMedia(sourceOf(item), 280)}
                   alt=""
                   width={128}
                   height={68}
@@ -113,7 +142,7 @@ export function Gallery({ project }: { project: Project }) {
               {/* eslint-disable-next-line @next/next/no-img-element -- Cloudinary resizes it */}
               <img
                 key={current.src}
-                src={optimizedMedia(current.type === "image" ? current.src : current.poster ?? "", 2200)}
+                src={optimizedMedia(sourceOf(current), 2200)}
                 alt={current.alt}
                 onClick={(e) => e.stopPropagation()}
                 className="pop mx-auto max-h-full min-w-0 max-w-full rounded-md object-contain"

@@ -1,7 +1,7 @@
 # DJEMAI Mohamed Erraid: Portfolio
 
 A portfolio built as an API client. Requests are listed on the left, the answer
-opens as a page in the middle, and the panel on the right explains what just
+opens as a page in the middle, and a panel you can open explains what just
 happened, in plain words first.
 
 **Live:** [djemai-erraid.vercel.app](https://djemai-erraid.vercel.app)

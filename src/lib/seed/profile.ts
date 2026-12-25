@@ -1,10 +1,9 @@
 export const profile = {
   name: "DJEMAI Mohamed Erraid",
   role: "Full-Stack Web Developer",
-  // MOCK: placeholder. Replace with the real Cloudinary URL once photos are
-  // uploaded -- the frontend only ever needs a plain URL string here, so no
-  // other code changes when this is swapped.
-  photoUrl: "https://res.cloudinary.com/umxjpowx/image/upload/v1785082721/AAFuWkQu2jM_1724670310462_jnsj7m.jpg",
+  photoUrl: "/portrait.webp",
+  /** The face alone, for small spots. A JPEG, because social cards can't read WebP. */
+  avatarUrl: "/avatar.jpg",
   school: "ESI — École Nationale Supérieure d'Informatique, Algiers",
   speciality: "Software Engineering (SIL)",
   schoolYears: "4th year (2026/2027)",
@@ -35,30 +34,12 @@ export const languages = [
   { name: "English", level: "Professional, my main working language" },
 ];
 
-/** Each year in CSE, and the people who counted on me. The details are in experience.ts. */
+/** What I was trusted with in CSE. Every number comes from experience.ts. */
 export const leadership = [
-  {
-    years: "2023 – 2024",
-    role: "Workshop instructor",
-    people: 20,
-    value: "~20",
-    label: "students in each workshop",
-    text: "I prepared and taught 5 workshops, from C to GitHub.",
-  },
-  {
-    years: "2024 – 2025",
-    role: "Logistics manager",
-    people: 50,
-    value: "50",
-    label: "committee members",
-    text: "Together we ran DATAHACK 2 for 120 participants.",
-  },
-  {
-    years: "2025 – 2026",
-    role: "President",
-    people: 1000,
-    value: "1,000+",
-    label: "members, in 10 departments",
-    text: "I was in charge of strategy, budget and coordination, and we delivered DATAHACK 3.",
-  },
+  { value: 1000, suffix: "+", label: "members", detail: "as president, 2025\u00a0–\u00a02026" },
+  { value: 10, label: "departments", detail: "strategy, budget and coordination" },
+  { value: 3, label: "DATAHACK editions", detail: "from helping out to leading the club behind it" },
+  { value: 120, label: "participants", detail: "at DATAHACK 2, the largest edition at the time" },
+  { value: 50, label: "committee members", detail: "coordinated as logistics manager, 2024\u00a0–\u00a02025" },
+  { value: 5, label: "workshops taught", detail: "to about 20 students each, 2023\u00a0–\u00a02024" },
 ];

@@ -21,12 +21,13 @@ export default function ServicesPage() {
     <Page>
       <PageHeader title={t.services.title} text={t.services.text} />
 
-      <div className="mt-14 space-y-20 @xl:space-y-28">
+      {/* Clipped, because its parts slide in from the sides. */}
+      <div className="-mx-4 mt-14 space-y-20 overflow-x-clip px-4 @xl:space-y-28">
         {services.map((s, i) => {
           const example = projects.find((p) => p.id === s.exampleProjectId);
           return (
             <section key={s.id} id={s.id} className="grid items-center gap-x-16 gap-y-8 @4xl:grid-cols-2">
-              <div className="reveal">
+              <div className={i % 2 ? "slide-end" : "slide-start"}>
                 <h2 className="text-3xl font-bold @xl:text-4xl">{s.title}</h2>
                 <p className="mt-2 text-xl text-primary">{s.tagline}</p>
                 <p className="mt-4 text-lg leading-relaxed text-muted-foreground">{s.description}</p>
@@ -34,7 +35,7 @@ export default function ServicesPage() {
                 <ul className="mt-3 space-y-2.5">
                   {s.deliverables.map((d) => (
                     <li key={d} className="flex gap-3">
-                      <Check className="mt-0.5 size-5 shrink-0 text-primary" strokeWidth={2.5} />
+                      <Check className="tick mt-0.5 size-5 shrink-0 text-primary" strokeWidth={2.5} />
                       {d}
                     </li>
                   ))}
@@ -52,7 +53,7 @@ export default function ServicesPage() {
               {example ? (
                 <Link
                   href={projectPath(example)}
-                  className={`reveal group block rounded-xl ${i % 2 ? "@4xl:order-first" : ""}`}
+                  className={`group block rounded-xl ${i % 2 ? "slide-start @4xl:order-first" : "slide-end"}`}
                 >
                   <ProjectShot project={example} className="h-56 rounded-xl @xl:h-72" />
                   <span className="mt-3 inline-flex items-center gap-2 px-1 font-semibold group-hover:text-primary">

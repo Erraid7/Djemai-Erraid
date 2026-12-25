@@ -2,16 +2,19 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Github, Linkedin, Mail } from "lucide-react";
+import { Coffee, Fingerprint, Github, KeyRound, Linkedin, Lock, LockOpen, Mail, type LucideIcon } from "lucide-react";
+import { Star } from "@/components/site/Star";
+import { Tiles } from "@/components/site/Tiles";
 import { HIDDEN_ROUTES, keyOf } from "@/lib/discovery";
 import { t } from "@/lib/i18n";
-import { projectPath } from "@/lib/projects";
+import { isOnline, projectPath } from "@/lib/projects";
 import { projects } from "@/lib/seed/projects";
 import { PAGES, type ApiRequest, type HttpMethod, type PageKey } from "@/lib/routes";
 import { profile } from "@/lib/seed/profile";
 import { cn } from "@/lib/utils";
 import { useClient } from "./ClientProvider";
 import { Method } from "./Method";
+import { PAGE_ICONS } from "./pageIcons";
 
 const page = (key: PageKey) => PAGES.find((p) => p.key === key)!;
 const FIRST: PageKey[] = ["home", "services", "experience", "skills", "about"];
@@ -22,6 +25,12 @@ const LINKS = [
   { href: profile.github, label: "GitHub", icon: Github },
   { href: profile.linkedin, label: "LinkedIn", icon: Linkedin },
 ];
+
+const FOUND_ICONS: Record<string, LucideIcon> = {
+  "/api/whoami": Fingerprint,
+  "/api/coffee": Coffee,
+  "/api/secret": LockOpen,
+};
 
 /** Every request on the site. The sidebar, and the menu on smaller screens. */
 export function RequestList({ onPick }: { onPick?: () => void }) {
@@ -35,66 +44,79 @@ export function RequestList({ onPick }: { onPick?: () => void }) {
     detached && request.method === route.method && request.url === route.url;
 
   return (
-    <nav aria-label={t.side.label} className="flex min-h-full flex-col gap-6 px-3 py-5">
+    <nav aria-label={t.side.label} className="flex min-h-full flex-col gap-3 px-3 py-3">
       <Group title={t.side.pages}>
         {FIRST.map((key) => (
-          <PageRow key={key} method={page(key).request.method} path={page(key).path} onPick={onPick}>
-            {t.nav[key]}
-          </PageRow>
+          <PageRow key={key} page={key} onPick={onPick} />
         ))}
       </Group>
 
-      <Group title={t.side.projects}>
-        <PageRow method="GET" path="/projects" onPick={onPick}>
-          {t.side.all}
-        </PageRow>
+      <Group title={t.side.projects} aside={projects.length}>
+        <PageRow page="projects" label={t.side.all} onPick={onPick} />
         {projects.map((p) => (
-          <PageRow key={p.slug} method="GET" path={projectPath(p)} onPick={onPick} nested>
+          <LinkRow key={p.slug} method="GET" path={projectPath(p)} onPick={onPick} mark={p.name[0]} online={isOnline(p)}>
             {p.shortName ?? p.name}
-          </PageRow>
+          </LinkRow>
         ))}
       </Group>
 
       <Group title={t.side.tryIt}>
-        <PageRow method="GET" path="/playground" onPick={onPick}>
-          {t.nav.playground}
-        </PageRow>
-        <PageRow method="POST" path="/contact" onPick={onPick}>
-          {t.nav.contact}
-        </PageRow>
+        <PageRow page="playground" onPick={onPick} />
+        <PageRow page="contact" onPick={onPick} />
         <li>
           <button type="button" aria-pressed={showing(LOGIN)} onClick={() => sendRaw(LOGIN)} className={row(showing(LOGIN))}>
-            <Method name="POST" className="w-9 shrink-0" />
-            {t.side.login}
+            <RowContent method="POST" here={showing(LOGIN)} mark={<KeyRound />}>
+              {t.side.login}
+            </RowContent>
           </button>
         </li>
       </Group>
 
-      <Group title={t.side.hidden} aside={`${discovery.count}/${discovery.total}`}>
-        {HIDDEN_ROUTES.map((route) =>
-          discovery.discovered.has(keyOf(route.method, route.url)) ? (
-            <li key={route.url}>
-              <button type="button" aria-pressed={showing(route)} onClick={() => sendRaw(route)} className={cn(row(showing(route)), "pop")}>
-                <Method name={route.method} className="w-9 shrink-0" />
-                <span className="mono truncate text-[13px]" dir="ltr">{route.url}</span>
-              </button>
-            </li>
-          ) : (
-            <li key={route.url} className="flex items-center gap-2 px-2.5 py-1.5 text-sm text-muted-foreground">
-              <span aria-hidden className="mono w-9 shrink-0 text-xs">•••</span>
-              {t.side.unknown}
-            </li>
-          ),
-        )}
-        <li className="px-2.5 pt-1.5 text-[13px] leading-snug text-muted-foreground">{t.side.hint}</li>
-      </Group>
+      <section className="rounded-xl border border-border bg-background p-3">
+        <p className="flex justify-between text-sm font-semibold">
+          {t.side.hidden}
+          <span className="font-normal text-muted-foreground tabular-nums">{`${discovery.count}/${discovery.total}`}</span>
+        </p>
+        <ul className="mt-2.5 flex gap-2.5">
+          {HIDDEN_ROUTES.map((route) => {
+            const Found = FOUND_ICONS[route.url] ?? KeyRound;
+            return discovery.discovered.has(keyOf(route.method, route.url)) ? (
+              <li key={route.url}>
+                <button
+                  type="button"
+                  aria-label={`${route.method} ${route.url}`}
+                  title={`${route.method} ${route.url}`}
+                  aria-pressed={showing(route)}
+                  onClick={() => sendRaw(route)}
+                  className="press block rounded-md"
+                >
+                  <Star className={cn("star-on size-9 fill-primary stroke-primary text-primary-foreground", showing(route) && "star-glow")}>
+                    <Found className="size-4" />
+                  </Star>
+                </button>
+              </li>
+            ) : (
+              <li key={route.url} title={t.side.unknown}>
+                <Star className="size-9 fill-none stroke-border-strong text-muted-foreground">
+                  <Lock className="size-3.5" />
+                </Star>
+                <span className="sr-only">{t.side.unknown}</span>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="mt-2.5 text-[13px] leading-snug text-muted-foreground">
+          {discovery.count === discovery.total ? t.toast.all : t.side.hint}
+        </p>
+      </section>
 
-      <div className="mt-auto border-t border-border px-2.5 pt-4">
+      <div className="relative isolate mt-auto overflow-hidden rounded-xl border border-primary/40 bg-surface-2 p-3">
+        <Tiles lit={0} scale={0.42} className="tiles-side" />
         <p className="flex items-center gap-2.5 text-sm font-medium text-primary">
           <span aria-hidden className="live-dot" />
           {t.home.available}
         </p>
-        <ul className="-ms-2 mt-2 flex">
+        <ul className="-ms-2 -mb-1.5 mt-1 flex">
           {LINKS.map(({ href, label, icon: Icon }) => (
             <li key={label}>
               <a
@@ -102,7 +124,7 @@ export function RequestList({ onPick }: { onPick?: () => void }) {
                 {...(href.startsWith("http") ? { target: "_blank", rel: "noreferrer noopener" } : {})}
                 aria-label={label}
                 title={label}
-                className="press grid size-9 place-items-center rounded-md text-muted-foreground hover:bg-surface-2 hover:text-foreground"
+                className="press grid size-9 place-items-center rounded-md text-muted-foreground hover:bg-surface-3 hover:text-foreground"
               >
                 <Icon className="size-4.5" />
               </a>
@@ -116,55 +138,110 @@ export function RequestList({ onPick }: { onPick?: () => void }) {
 
 const row = (active: boolean) =>
   cn(
-    "relative flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-start text-[15px] transition-colors",
+    "group/row flex h-8 w-full items-center gap-2.5 rounded-lg px-2.5 text-start text-[15px] transition-colors max-lg:h-10",
     active
-      ? "bg-surface-3 font-semibold before:absolute before:inset-y-1.5 before:start-0 before:w-0.75 before:rounded-full before:bg-primary"
+      ? "bg-primary/12 font-semibold inset-ring inset-ring-primary/35"
       : "text-foreground/85 hover:bg-surface-2 hover:text-foreground",
   );
 
-function PageRow({
-  method,
+/** A page's row, with its own icon. */
+function PageRow({ page: key, label, onPick }: { page: PageKey; label?: string; onPick?: () => void }) {
+  const { path, request } = page(key);
+  const Icon = PAGE_ICONS[key];
+  return (
+    <LinkRow method={request.method} path={path} onPick={onPick} mark={<Icon />}>
+      {label ?? t.nav[key]}
+    </LinkRow>
+  );
+}
+
+function LinkRow({
   path,
-  nested,
   onPick,
-  children,
-}: {
-  method: HttpMethod;
-  path: string;
-  nested?: boolean;
-  onPick?: () => void;
-  children: React.ReactNode;
-}) {
+  ...content
+}: Omit<React.ComponentProps<typeof RowContent>, "here"> & { path: string; onPick?: () => void }) {
   const pathname = usePathname();
   const { detached, returnToPage } = useClient();
-  const here = pathname === path;
+  const here = pathname === path && !detached;
   return (
-    <li className={cn(nested && "ms-4 border-s border-border ps-1.5")}>
+    <li>
       <Link
         href={path}
-        aria-current={here && !detached ? "page" : undefined}
+        aria-current={here ? "page" : undefined}
         onClick={() => {
           onPick?.();
           // Already the address, so the router won't move; bring the page back.
-          if (here && detached) returnToPage();
+          if (pathname === path && detached) returnToPage();
         }}
-        className={row(here && !detached)}
+        className={row(here)}
       >
-        <Method name={method} className="w-9 shrink-0" />
-        <span className="truncate">{children}</span>
+        <RowContent {...content} here={here} />
       </Link>
     </li>
   );
 }
 
-function Group({ title, aside, children }: { title: string; aside?: string; children: React.ReactNode }) {
+/** An icon, or an initial in a star. Whichever is open sits in a lit star. */
+function RowContent({
+  method,
+  mark,
+  online,
+  here,
+  children,
+}: {
+  method: HttpMethod;
+  mark: React.ReactNode;
+  online?: boolean;
+  here: boolean;
+  children: React.ReactNode;
+}) {
+  const initial = typeof mark === "string";
+  return (
+    <>
+      {here || initial ? (
+        <Star
+          className={cn(
+            "font-display text-[11px] font-bold [&_svg.lucide]:size-3.5",
+            here
+              ? "star-on star-glow fill-primary stroke-primary text-primary-foreground"
+              : "fill-primary/10 stroke-primary/50 text-primary transition-transform duration-500 ease-out-expo group-hover/row:rotate-45",
+          )}
+        >
+          <span className={cn("grid", !here && initial && "transition-transform duration-500 ease-out-expo group-hover/row:-rotate-45")}>{mark}</span>
+        </Star>
+      ) : (
+        <span aria-hidden className="grid size-6 shrink-0 place-items-center text-muted-foreground transition-colors group-hover/row:text-primary [&>svg]:size-4.5">
+          {mark}
+        </span>
+      )}
+      <span className="min-w-0 flex-1 truncate">{children}</span>
+      {/* Reading is the usual case, so GET only shows when you point at a row. */}
+      <span className="relative grid shrink-0 place-items-center justify-items-end">
+        {online ? (
+          <span title={t.side.online} className="absolute end-0 size-1.5 rounded-full bg-primary transition-opacity group-hover/row:opacity-0 group-focus-visible/row:opacity-0">
+            <span className="sr-only">{t.side.online}</span>
+          </span>
+        ) : null}
+        <Method
+          name={method}
+          className={cn(
+            "text-[11px]",
+            method === "GET" && "opacity-0 transition-opacity group-hover/row:opacity-100 group-focus-visible/row:opacity-100",
+          )}
+        />
+      </span>
+    </>
+  );
+}
+
+function Group({ title, aside, children }: { title: string; aside?: number; children: React.ReactNode }) {
   return (
     <div>
       <p className="mb-1 flex justify-between px-2.5 text-[13px] font-medium text-muted-foreground">
         {title}
         {aside ? <span className="tabular-nums">{aside}</span> : null}
       </p>
-      <ul className="space-y-0.5">{children}</ul>
+      <ul>{children}</ul>
     </div>
   );
 }

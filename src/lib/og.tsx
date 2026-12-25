@@ -1,4 +1,7 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import { profile } from "@/lib/seed/profile";
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
@@ -10,8 +13,7 @@ const COLOR = {
   primary: "#5fe0a0",
 };
 
-const PHOTO_URL =
-  "https://res.cloudinary.com/umxjpowx/image/upload/v1785082721/AAFuWkQu2jM_1724670310462_jnsj7m.jpg";
+const photo = `data:image/jpeg;base64,${await readFile(join(process.cwd(), "public", profile.avatarUrl), "base64")}`;
 
 /** The one social card design, shared by the home page and every project. */
 export function renderOgImage({
@@ -45,7 +47,7 @@ export function renderOgImage({
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           alt=""
-          src={PHOTO_URL}
+          src={photo}
           width={260}
           height={260}
           style={{

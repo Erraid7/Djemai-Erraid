@@ -4,7 +4,6 @@ import { ContactDetails } from "@/components/site/ContactDetails";
 import { Leadership } from "@/components/site/Leadership";
 import { Page } from "@/components/site/PageTransition";
 import { t } from "@/lib/i18n";
-import { optimizedMedia } from "@/lib/media";
 import { pageMetadata } from "@/lib/metadata";
 import { languages, profile } from "@/lib/seed/profile";
 
@@ -40,9 +39,9 @@ export default function AboutPage() {
             ) : null}
           </div>
         </header>
-        {/* eslint-disable-next-line @next/next/no-img-element -- Cloudinary resizes it */}
+        {/* eslint-disable-next-line @next/next/no-img-element -- already compressed */}
         <img
-          src={optimizedMedia(profile.photoUrl, 700)}
+          src={profile.photoUrl}
           // Otherwise every page that links here downloads it in advance.
           fetchPriority="low"
           alt={profile.name}
@@ -65,7 +64,7 @@ export default function AboutPage() {
         <h2 className="text-3xl font-bold @xl:text-4xl">{t.leadership.title}</h2>
         <p className="mt-3 max-w-2xl text-lg leading-relaxed text-muted-foreground">{t.leadership.text}</p>
         <Leadership />
-        <p className="mt-6 max-w-2xl leading-relaxed text-muted-foreground">{t.leadership.more}</p>
+        <p className="mt-4 max-w-2xl leading-relaxed text-muted-foreground">{t.leadership.more}</p>
       </section>
 
       <div className="mt-20 grid gap-x-16 gap-y-12 border-t border-border pt-12 @2xl:grid-cols-3">

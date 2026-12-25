@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowRight, Check, Copy, ExternalLink } from "lucide-react";
+import { ArrowRight, Check, Copy, ExternalLink, X } from "lucide-react";
 import { ProjectStatusBadge } from "@/components/site/ProjectStatus";
 import { TechIcon } from "@/components/site/TechIcon";
 import { t } from "@/lib/i18n";
@@ -20,7 +20,7 @@ type Tab = keyof typeof t.inspector.tabs;
 const REQUEST_TABS: Tab[] = ["explain", "headers", "code"];
 
 /** What happened behind the page, in plain words first. On a project, its facts come first. */
-export function Inspector({ onPick }: { onPick?: () => void }) {
+export function Inspector({ onPick, onClose }: { onPick?: () => void; onClose?: () => void }) {
   const { request, sentBody, result, loading, log, go, sendId, detached } = useClient();
   const pathname = usePathname();
   const project = detached ? undefined : projectAt(projects, pathname);
@@ -41,32 +41,45 @@ export function Inspector({ onPick }: { onPick?: () => void }) {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div role="tablist" aria-label={t.inspector.label} className="flex h-10 shrink-0 items-stretch border-b border-border px-2">
-        {tabs.map((name) => (
+      <div className="flex h-10 shrink-0 items-stretch justify-between border-b border-border px-2">
+        <div role="tablist" aria-label={t.inspector.label} className="flex">
+          {tabs.map((name) => (
+            <button
+              key={name}
+              type="button"
+              role="tab"
+              id={`${id}-${name}`}
+              aria-selected={tab === name}
+              aria-controls={`${id}-panel`}
+              tabIndex={tab === name ? 0 : -1}
+              onClick={() => setTab(name)}
+              onKeyDown={(e) => {
+                const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+                if (!step) return;
+                const beside = tabs[(tabs.indexOf(name) + step + tabs.length) % tabs.length]!;
+                setTab(beside);
+                document.getElementById(`${id}-${beside}`)?.focus();
+              }}
+              className={cn(
+                "-mb-px border-b-2 px-2 text-sm font-medium -outline-offset-3 transition-colors",
+                tab === name ? "border-primary" : "border-transparent text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {t.inspector.tabs[name]}
+            </button>
+          ))}
+        </div>
+        {onClose ? (
           <button
-            key={name}
             type="button"
-            role="tab"
-            id={`${id}-${name}`}
-            aria-selected={tab === name}
-            aria-controls={`${id}-panel`}
-            tabIndex={tab === name ? 0 : -1}
-            onClick={() => setTab(name)}
-            onKeyDown={(e) => {
-              const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
-              if (!step) return;
-              const beside = tabs[(tabs.indexOf(name) + step + tabs.length) % tabs.length]!;
-              setTab(beside);
-              document.getElementById(`${id}-${beside}`)?.focus();
-            }}
-            className={cn(
-              "-mb-px border-b-2 px-2.5 text-sm font-medium -outline-offset-3 transition-colors",
-              tab === name ? "border-primary" : "border-transparent text-muted-foreground hover:text-foreground",
-            )}
+            onClick={onClose}
+            aria-label={t.inspector.close}
+            title={t.inspector.close}
+            className="press grid size-8 shrink-0 place-items-center self-center rounded-md text-muted-foreground hover:bg-surface-2 hover:text-foreground"
           >
-            {t.inspector.tabs[name]}
+            <X className="size-4" />
           </button>
-        ))}
+        ) : null}
       </div>
 
       <div

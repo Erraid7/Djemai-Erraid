@@ -4,9 +4,10 @@ import "./globals.css";
 import { ClientProvider } from "@/components/client/ClientProvider";
 import { Workspace } from "@/components/client/Workspace";
 import { locale } from "@/lib/i18n";
+import { profile } from "@/lib/seed/profile";
 import { projects } from "@/lib/seed/projects";
 import { PAGES, pageForRequest } from "@/lib/routes";
-import { SITE_URL, THEME_KEY } from "@/lib/site";
+import { PANEL_KEY, SITE_URL, THEME_KEY } from "@/lib/site";
 
 const bricolage = Bricolage_Grotesque({
   variable: "--font-bricolage",
@@ -81,8 +82,7 @@ const personJsonLd = {
   name: "DJEMAI Mohamed Erraid",
   jobTitle: "Full-Stack Developer",
   url: SITE_URL,
-  image:
-    "https://res.cloudinary.com/umxjpowx/image/upload/v1785082721/AAFuWkQu2jM_1724670310462_jnsj7m.jpg",
+  image: `${SITE_URL}${profile.avatarUrl}`,
   sameAs: [
     "https://github.com/Erraid7",
     "https://www.linkedin.com/in/djemai-mohamed-erraid-3835862b8/",
@@ -102,10 +102,10 @@ const OLD_LINKS = Object.fromEntries(
 );
 
 /**
- * Runs before first paint, so neither the wrong theme nor the home page
- * flashes by on the way to where an old link points.
+ * Runs before first paint, so the wrong theme, a panel left open, or the home
+ * page on the way to an old link never flash by.
  */
-const PRE_PAINT = `try{var s=localStorage.getItem("${THEME_KEY}");if(s?s==="dark":matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.classList.add("dark")}catch(e){}
+const PRE_PAINT = `try{var s=localStorage.getItem("${THEME_KEY}");if(s?s==="dark":matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.classList.add("dark");if(localStorage.getItem("${PANEL_KEY}")==="open")document.documentElement.classList.add("panel-open")}catch(e){}
 if(location.pathname==="/"&&location.hash){var p=${JSON.stringify(OLD_LINKS)}[location.hash];if(p&&p!=="/")location.replace(p)}`;
 
 export default function RootLayout({
@@ -114,7 +114,7 @@ export default function RootLayout({
   return (
     // The font variables have to sit on <html>: Tailwind's theme resolves
     // --font-* at :root, where variables set on <body> don't exist.
-    // suppressHydrationWarning: PRE_PAINT adds the theme class before React loads.
+    // suppressHydrationWarning: PRE_PAINT adds classes before React loads.
     <html
       suppressHydrationWarning
       data-scroll-behavior="smooth"

@@ -151,11 +151,42 @@ test.describe("playground", () => {
 
   test("runs on the home page without taking over the request bar", async ({ page }) => {
     await page.goto("/");
+    await page.getByRole("button", { name: "Technical details", exact: true }).click();
     await page.getByRole("button", { name: /Mark as ordered.*Paracetamol/ }).click();
     await expect(page.getByText("Only an admin can mark a product as ordered.")).toBeVisible();
     await expect(address(page)).toHaveValue("/api/home");
     await expect(page.getByRole("group", { name: "Requests sent so far" })).toContainText("PATCH");
   });
+});
+
+test("a short page ends at its footer, with nothing to scroll into", async ({ page }) => {
+  for (const [width, height] of [[1500, 900], [390, 844]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/about");
+    if (width < 1024) await page.getByRole("button", { name: "Open menu" }).click();
+    await requests(page).getByRole("button", { name: "Log in" }).click();
+    await expect(response(page)).toContainText("401");
+    const below = await page.evaluate(() => {
+      const footer = [...document.querySelectorAll("footer")].at(-1)!;
+      return document.documentElement.scrollHeight - Math.max(innerHeight, footer.getBoundingClientRect().bottom + scrollY);
+    });
+    expect(below).toBeLessThanOrEqual(1);
+  }
+});
+
+test("too many requests are refused until some time has passed", async ({ page }) => {
+  await page.goto("/playground");
+  const main = page.getByRole("main");
+  const answers = main.getByRole("list", { name: "The server's answers" });
+  await main.getByRole("button", { name: "Send 10 quickly" }).click();
+  await expect(answers.getByText("200").first()).toBeVisible();
+  await expect(answers.getByText("429").first()).toBeVisible();
+  await expect(answers.getByText("…")).toHaveCount(0);
+  await expect(main.getByText("so the next one will get through")).toBeVisible();
+  await main.getByRole("button", { name: "Send a request" }).click();
+  await expect(main.getByText("Let through.")).toBeVisible();
+  // It works in the background: the page's own request stays in the bar.
+  await expect(address(page)).toHaveValue("/api/playground/products");
 });
 
 test.describe("the trip assistant", () => {
@@ -188,11 +219,29 @@ test.describe("the trip assistant", () => {
   });
 });
 
-test.describe("the panel on the right", () => {
-  const panel = (page: Page) => page.getByRole("complementary", { name: "Behind the page" });
+test.describe("the technical panel", () => {
+  const panel = (page: Page) => page.getByRole("complementary", { name: "Technical details" });
+  const toggle = (page: Page) => page.getByRole("button", { name: "Technical details", exact: true });
+
+  test("stays closed until asked for, then remembers", async ({ page }) => {
+    await page.goto("/skills");
+    await expect(response(page)).toContainText("200");
+    await expect(panel(page)).toBeHidden();
+    await toggle(page).click();
+    await expect(panel(page)).toContainText("The server answered");
+    await page.reload();
+    await expect(panel(page)).toBeVisible();
+    await panel(page).getByRole("button", { name: "Hide technical details" }).click();
+    await expect(panel(page)).toBeHidden();
+    await expect(toggle(page)).toBeFocused();
+    await page.reload();
+    await expect(response(page)).toContainText("200");
+    await expect(panel(page)).toBeHidden();
+  });
 
   test("sums up a project, and explains the request on demand", async ({ page }) => {
     await page.goto("/projects/pharmaflow");
+    await toggle(page).click();
     await expect(panel(page).getByRole("tab", { name: "Project" })).toHaveAttribute("aria-selected", "true");
     await expect(panel(page).getByRole("link", { name: "Live site" })).toHaveAttribute("href", /pharmacy/);
     await panel(page).getByRole("tab", { name: "Explain" }).click();
@@ -207,6 +256,7 @@ test.describe("the panel on the right", () => {
 
   test("suggests what to try next", async ({ page }) => {
     await page.goto("/");
+    await toggle(page).click();
     await panel(page).getByRole("button", { name: /Try something you aren't allowed to do/ }).click();
     await expect(response(page)).toContainText("403");
     await panel(page).getByRole("button", { name: /Ask for something that doesn't exist/ }).click();
@@ -225,6 +275,31 @@ test("on a phone, the bars leave room for the page", async ({ page }) => {
   await page.mouse.wheel(0, 900);
   await expect(bar(page)).not.toBeInViewport();
   await expect(page.getByRole("button", { name: "Open menu" })).toBeInViewport();
+});
+
+test("leadership numbers count up to their real value", async ({ page }) => {
+  await page.goto("/about");
+  const card = page.getByRole("listitem").filter({ hasText: "as president" });
+  await card.scrollIntoViewIfNeeded();
+  await expect(card.getByText("1,000+").last()).toBeVisible();
+  await expect(card).toHaveText(/^1,000\+1,000\+members/);
+});
+
+test("each request that succeeds lights a star in the tiles", async ({ page }) => {
+  const stars = page.locator(".tiles-page > svg:first-child > g");
+  await page.goto("/about");
+  await expect(stars).toHaveCount(1);
+  await requests(page).getByRole("link", { name: "Skills" }).click();
+  await expect(title(page, /Skills/)).toBeVisible();
+  await expect(stars).toHaveCount(2);
+  await expect(page.locator(".star-lit")).toHaveCount(1);
+  // A refused request doesn't light one; the next good one does.
+  await address(page).fill("/api/nothing-here");
+  await address(page).press("Enter");
+  await expect(response(page)).toContainText("404");
+  await expect(stars).toHaveCount(2);
+  await requests(page).getByRole("link", { name: "Experience" }).click();
+  await expect(stars).toHaveCount(3);
 });
 
 test("a slow answer can't replace a newer one", async ({ page }) => {
@@ -287,14 +362,15 @@ test.describe("links from the previous version of the site", () => {
 test("the request bar sends any request, and the sidebar keeps the hidden ones", async ({ page }) => {
   await page.goto("/about");
   await expect(response(page)).toContainText("200");
-  await expect(requests(page).getByText("Not found yet")).toHaveCount(4);
+  await expect(requests(page).getByText("Not found yet")).toHaveCount(3);
 
   await address(page).fill("/api/coffee");
   await address(page).press("Enter");
   await expect(page.getByRole("main").getByText(/I can brew/)).toBeVisible();
   await expect(page.getByText("Hidden route found")).toBeVisible();
   await expect(requests(page).getByRole("button", { name: "GET /api/coffee" })).toBeVisible();
-  await expect(requests(page).getByText("Not found yet")).toHaveCount(3);
+  await expect(requests(page).getByText("Not found yet")).toHaveCount(2);
+  await page.getByRole("button", { name: "Technical details", exact: true }).click();
   await page.getByRole("tab", { name: "Headers" }).click();
   await expect(page.getByRole("tabpanel")).toContainText("content-type");
 
@@ -306,7 +382,7 @@ test("the request bar sends any request, and the sidebar keeps the hidden ones",
   await address(page).press("Enter");
   await expect(page).toHaveURL(/\/services$/);
   await page.reload();
-  await expect(requests(page).getByText("Not found yet")).toHaveCount(3);
+  await expect(requests(page).getByText("Not found yet")).toHaveCount(2);
 });
 
 test("sending an empty contact form points at the first missing field", async ({ page }) => {
@@ -398,6 +474,7 @@ for (const theme of ["light", "dark"] as const) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expect(response(page)).toContainText(path === "/contact" ? "Ready" : "200");
+      await page.getByRole("button", { name: "Technical details", exact: true }).click();
       const { violations } = await new AxeBuilder({ page }).analyze();
       expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" | ")}`)).toEqual([]);
     });

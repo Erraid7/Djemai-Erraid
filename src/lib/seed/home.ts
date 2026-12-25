@@ -1,14 +1,11 @@
+import { isOnline } from "@/lib/projects";
 import { profile } from "./profile";
 import { projects } from "./projects";
 import { skillCategories } from "./skills";
 
-// Statuses that mean "running somewhere right now". hosted-private counts:
-// a confidential deployment is still a deployment, it just has no public link.
-const DEPLOYED = new Set(["live", "demo", "hosted-private"]);
-
 // Derived from the seed data instead of typed by hand, so the numbers on the
 // home page can't drift out of date when a project or skill is added.
-const deployedCount = projects.filter((p) => DEPLOYED.has(p.status.kind)).length;
+const deployedCount = projects.filter(isOnline).length;
 const skillCount = skillCategories.reduce((n, c) => n + c.items.length, 0);
 
 export type HomeData = typeof home;
@@ -41,7 +38,7 @@ export const home = {
   howToUse: [
     "Pick a request on the left, or type one in the bar and press Send.",
     "The answer opens in the middle. Switch to JSON to see the raw data.",
-    "The panel on the right explains what just happened. Some routes aren't listed anywhere.",
+    "Open Technical details to see what just happened. Some routes aren't listed anywhere.",
   ],
 };
 

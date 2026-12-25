@@ -4,24 +4,26 @@ import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import * as Dialog from "@radix-ui/react-dialog";
-import { ArrowLeft, Menu, Search, X } from "lucide-react";
+import { ArrowLeft, Menu, PanelRight, Search, X } from "lucide-react";
 import { Footer } from "@/components/site/Footer";
 import { ThemeToggle } from "@/components/site/ThemeToggle";
 import { t } from "@/lib/i18n";
-import { optimizedMedia } from "@/lib/media";
+import { setPanelOpen, usePanelOpen } from "@/lib/panel";
 import { profile } from "@/lib/seed/profile";
 import { cn } from "@/lib/utils";
 import { useClient } from "./ClientProvider";
 import { DiscoveryToast } from "./DiscoveryToast";
 import { formatBytes, Inspector } from "./Inspector";
 import { Json } from "./Json";
+import { LiveTiles } from "./LiveTiles";
 import { StatusLabel } from "./Method";
 import { RequestList } from "./RequestList";
 import { RequestPane } from "./RequestPane";
 
+const PANEL_ID = "technical-details";
 const SearchDialog = dynamic(() => import("./SearchDialog"), { ssr: false });
 
-/** The API client: requests on the left, the answer in the middle, what happened on the right. */
+/** The API client: requests on the left, the answer in the middle, and the technical details on the right for those who ask. */
 export function Workspace({ children }: { children: React.ReactNode }) {
   const { detached, view, search, setSearch } = useClient();
   const raw = detached || view === "json";
@@ -40,7 +42,7 @@ export function Workspace({ children }: { children: React.ReactNode }) {
   return (
     <>
       <TopBar />
-      <div className="lg:grid lg:grid-cols-[15.5rem_minmax(0,1fr)] xl:grid-cols-[15.5rem_minmax(0,1fr)_19.5rem]">
+      <div className="workspace lg:grid lg:grid-cols-[15.5rem_minmax(0,1fr)]">
         <div className="pane pane-side sticky top-14 h-[calc(100dvh-3.5rem)] overflow-y-auto border-e border-border bg-surface max-lg:hidden print:hidden">
           <RequestList />
         </div>
@@ -48,7 +50,8 @@ export function Workspace({ children }: { children: React.ReactNode }) {
           <RequestPane />
           <ResponseBar />
           {/* Pages respond to the width of this pane, not of the window. */}
-          <div className="@container flex-1">
+          <div className="@container relative isolate flex-1">
+            <LiveTiles />
             {raw ? <RawResponse /> : null}
             {/* Hidden rather than removed, so a half-written form survives. */}
             <div hidden={raw}>{children}</div>
@@ -58,10 +61,19 @@ export function Workspace({ children }: { children: React.ReactNode }) {
           </div>
         </div>
         <aside
+          id={PANEL_ID}
           aria-label={t.inspector.label}
-          className="pane pane-info sticky top-14 h-[calc(100dvh-3.5rem)] border-s border-border bg-surface max-xl:hidden print:hidden"
+          className="panel pane pane-info sticky top-14 h-[calc(100dvh-3.5rem)] overflow-hidden bg-surface max-xl:hidden print:hidden"
         >
-          <Inspector />
+          {/* A fixed width, so its text doesn't reflow while the panel slides. */}
+          <div className="h-full w-78 border-s border-border">
+            <Inspector
+              onClose={() => {
+                setPanelOpen(false);
+                document.querySelector<HTMLElement>(`[aria-controls="${PANEL_ID}"]`)?.focus();
+              }}
+            />
+          </div>
         </aside>
       </div>
       {search !== null ? <SearchDialog /> : null}
@@ -107,8 +119,8 @@ function TopBar() {
       </Dialog.Root>
 
       <Link href="/" className="flex min-w-0 items-center gap-2.5 rounded-md lg:w-54">
-        {/* eslint-disable-next-line @next/next/no-img-element -- Cloudinary resizes it */}
-        <img src={optimizedMedia(profile.photoUrl, 96)} alt="" width={32} height={32} className="size-8 shrink-0 rounded-md object-cover object-top" />
+        {/* eslint-disable-next-line @next/next/no-img-element -- already the right size */}
+        <img src={profile.avatarUrl} alt="" width={36} height={36} className="size-9 shrink-0 rounded-md" />
         <span className="truncate font-display text-lg font-semibold tracking-tight">Erraid Djemai</span>
       </Link>
 
@@ -173,17 +185,37 @@ function ResponseBar() {
           t.request.ready
         )}
       </div>
+      <PanelToggle />
       <InspectorSheet />
     </section>
   );
 }
 
-/** The right-hand panel, for screens too narrow to keep it open. */
+const TOGGLE = "press ms-auto inline-flex items-center gap-2 rounded-md px-2.5 py-1.5 text-[13px] font-semibold text-primary hover:bg-surface-2";
+
+/** Shows or hides the right-hand panel on wide screens. */
+function PanelToggle() {
+  const open = usePanelOpen();
+  return (
+    <button
+      type="button"
+      aria-expanded={open}
+      aria-controls={PANEL_ID}
+      onClick={() => setPanelOpen(!open)}
+      className={cn(TOGGLE, "max-xl:hidden aria-expanded:bg-surface-3")}
+    >
+      <PanelRight aria-hidden className="size-4 rtl:-scale-x-100" />
+      {t.response.explain}
+    </button>
+  );
+}
+
+/** The same panel for narrower screens, as a sheet from the bottom. */
 function InspectorSheet() {
   const [open, setOpen] = useState(false);
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger className="press ms-auto rounded-md px-2 py-1.5 text-[13px] font-semibold text-primary hover:bg-surface-2 xl:hidden">
+      <Dialog.Trigger className={cn(TOGGLE, "xl:hidden")}>
         {t.response.explain}
       </Dialog.Trigger>
       <Dialog.Portal>

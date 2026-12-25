@@ -4,12 +4,13 @@ import { ArrowRight, Download } from "lucide-react";
 import { LiveRequest } from "@/components/client/LiveRequest";
 import { Method } from "@/components/client/Method";
 import { Playground } from "@/components/client/Playground";
+import { Figure } from "@/components/site/CountUp";
 import { Numbers } from "@/components/site/Numbers";
 import { Page } from "@/components/site/PageTransition";
 import { ProjectCard } from "@/components/site/ProjectCard";
 import { TechIcon } from "@/components/site/TechIcon";
+import { Tiles } from "@/components/site/Tiles";
 import { readablePeriod, t } from "@/lib/i18n";
-import { optimizedMedia } from "@/lib/media";
 import { findProject } from "@/lib/projects";
 import { PAGES, type PageKey } from "@/lib/routes";
 import { experience } from "@/lib/seed/experience";
@@ -82,15 +83,15 @@ export default function HomePage() {
           style={{ "--i": 3 } as React.CSSProperties}
         >
           <div className="flex gap-5 p-5 @3xl:block @3xl:p-0">
-            {/* eslint-disable-next-line @next/next/no-img-element -- Cloudinary resizes it */}
+            {/* eslint-disable-next-line @next/next/no-img-element -- already compressed */}
             <img
-              src={optimizedMedia(profile.photoUrl, 800)}
+              src={profile.photoUrl}
               // Otherwise every page that links here downloads it in advance.
               fetchPriority="low"
               alt={profile.name}
               width={480}
-              height={400}
-              className="size-24 shrink-0 rounded-lg object-cover object-top @lg:size-36 @3xl:aspect-[6/5] @3xl:h-auto @3xl:w-full @3xl:rounded-none"
+              height={480}
+              className="size-24 shrink-0 rounded-lg object-cover object-[50%_30%] @lg:size-36 @3xl:aspect-square @3xl:h-auto @3xl:w-full @3xl:rounded-none"
             />
             <dl dir="ltr" className="mono min-w-0 space-y-1.5 text-[13px] leading-snug @3xl:border-t @3xl:border-border @3xl:p-5">
               {FACTS.map(([key, value]) => (
@@ -108,7 +109,7 @@ export default function HomePage() {
         {home.stats.map(({ value, label }) => (
           <div key={label} className="flex flex-col-reverse justify-end bg-surface p-5">
             <dt className="mt-1 text-[15px] leading-snug text-muted-foreground">{label}</dt>
-            <dd className="font-display text-4xl font-bold tracking-tight text-primary">{value}</dd>
+            <dd className="font-display text-4xl font-bold tracking-tight text-primary"><Figure value={value} /></dd>
           </div>
         ))}
       </dl>
@@ -129,7 +130,7 @@ export default function HomePage() {
       <Section page="projects" title={t.home.featuredTitle} text={t.home.featuredText} more={t.home.allProjects}>
         <ul className="grid gap-5 @2xl:grid-cols-2">
           {FEATURED.map((project) => (
-            <li key={project.slug} className="reveal">
+            <li key={project.slug} className="tilt">
               <ProjectCard project={project} />
             </li>
           ))}
@@ -138,8 +139,8 @@ export default function HomePage() {
 
       <Section page="services" title={t.home.servicesTitle} text={t.home.servicesText} more={t.home.allServices}>
         <ul className="grid gap-4 @4xl:grid-cols-3">
-          {services.map((s) => (
-            <li key={s.id} className="reveal">
+          {services.map((s, i) => (
+            <li key={s.id} className="deal" style={{ "--from": 1 - i } as React.CSSProperties}>
               <Link
                 href={`/contact?about=${s.id}`}
                 className="press group flex h-full flex-col rounded-xl border border-border bg-surface p-5 hover:border-post"
@@ -159,8 +160,8 @@ export default function HomePage() {
 
       <Section page="skills" title={t.home.skillsTitle} text={t.home.skillsText} more={t.home.allSkills}>
         <ul className="grid grid-cols-2 gap-3 @xl:grid-cols-3 @3xl:grid-cols-4">
-          {TOP_SKILLS.map(({ name, count }) => (
-            <li key={name} className="reveal">
+          {TOP_SKILLS.map(({ name, count }, i) => (
+            <li key={name} className="pop-in" style={{ "--i": i % 4 } as React.CSSProperties}>
               <Link
                 href={`/projects?stack=${encodeURIComponent(name)}`}
                 className="press group flex h-full items-center gap-3 rounded-lg border border-border bg-surface p-3.5 hover:border-primary"
@@ -191,7 +192,8 @@ export default function HomePage() {
         </ol>
       </Section>
 
-      <section className="reveal mt-20 rounded-xl border border-post/60 bg-surface p-7 @2xl:p-12">
+      <section className="reveal drift relative isolate mt-20 overflow-hidden rounded-xl border border-post/60 bg-surface p-7 @2xl:p-12">
+        <Tiles className="tiles-side" />
         <p dir="ltr" className="mono text-sm">
           <Method name="POST" className="text-sm" /> /api/contact
         </p>

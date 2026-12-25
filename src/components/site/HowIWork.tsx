@@ -15,7 +15,7 @@ export function HowIWork() {
           ) : null}
           <span
             aria-hidden
-            className="mono absolute start-0 top-5 grid size-8 place-items-center rounded-full border-2 border-primary bg-background text-[13px] font-semibold"
+            className="step-on mono absolute start-0 top-5 grid size-8 place-items-center rounded-full border-2 border-primary bg-background text-[13px] font-semibold"
           >
             {i + 1}
           </span>

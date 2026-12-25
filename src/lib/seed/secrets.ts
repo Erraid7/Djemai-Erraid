@@ -23,28 +23,6 @@ export const coffee = {
   accepts: ["tea", "code review", "freelance projects"],
 };
 
-export const bugs = {
-  message: "Every project here has had some. These are real.",
-  fixed: [
-    {
-      where: "PharmaFlow",
-      bug: "Removing a user left their products behind, belonging to nobody.",
-      fix: "Their products now go with them.",
-    },
-    {
-      where: "This portfolio",
-      bug: "The panel on the right offered things to try before its first request had left, so quick visitors clicked and nothing happened.",
-      fix: "It waits for the request now.",
-    },
-  ],
-  stillThere: [
-    {
-      where: "Refactoring Swarm",
-      bug: "My agents met a function that counts up forever. They wrote a polite comment about it and gave the file full marks.",
-    },
-  ],
-};
-
 export const secret = {
   message: "You found the last one. Here's what isn't on the CV.",
   thingsNotOnMyCv: [

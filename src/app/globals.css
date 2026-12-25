@@ -220,6 +220,105 @@
   }
 }
 
+/* Where a .fly card comes from. */
+@utility fly-start {
+  --fly-x: -9rem;
+  --fly-y: 0;
+  --fly-turn: -5deg;
+}
+@utility fly-end {
+  --fly-x: 9rem;
+  --fly-y: 0;
+  --fly-turn: 5deg;
+}
+@utility fly-up {
+  --fly-x: 0;
+  --fly-y: 7rem;
+  --fly-turn: 0deg;
+}
+
+/* Star tiles fade out behind text, and further down the page. */
+.tiles-page {
+  mask-image: linear-gradient(#000 45%, transparent), linear-gradient(100deg, rgb(0 0 0 / 0.1) 22%, #000 72%);
+  mask-composite: intersect;
+}
+.tiles-side {
+  mask-image: linear-gradient(100deg, transparent 38%, #000 85%);
+}
+[dir="rtl"] .tiles-page {
+  mask-image: linear-gradient(#000 45%, transparent), linear-gradient(-100deg, rgb(0 0 0 / 0.1) 22%, #000 72%);
+}
+[dir="rtl"] .tiles-side {
+  mask-image: linear-gradient(-100deg, transparent 38%, #000 85%);
+}
+/* Text fills narrow panes edge to edge, so the tiles step back everywhere. */
+@container (width < 60rem) {
+  .tiles-page {
+    opacity: 0.4;
+  }
+}
+
+/* An answer lights a star, and the light spreads through the tiles around it. */
+@property --wave {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+.star-lit {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: star-lit 900ms var(--ease-out-expo) backwards;
+}
+@keyframes star-lit {
+  from {
+    opacity: 0;
+    transform: scale(0.3) rotate(-45deg);
+  }
+}
+.star-flash {
+  opacity: 0;
+  animation: star-flash 2.4s ease-out;
+}
+@keyframes star-flash {
+  from {
+    opacity: 1;
+  }
+}
+.tile-wave {
+  opacity: 0;
+  mask-image: radial-gradient(
+    circle at var(--x) var(--y),
+    transparent calc(var(--wave) - 340px),
+    #000 calc(var(--wave) - 110px),
+    transparent var(--wave)
+  );
+  animation: tile-wave 2.4s 150ms linear;
+}
+@keyframes tile-wave {
+  from {
+    --wave: 0px;
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    --wave: 1300px;
+    opacity: 0;
+  }
+}
+[dir="rtl"] {
+  --forward: -1;
+}
+
+/* The star of whatever is open turns into place, and glows. */
+.star-on {
+  animation: star-lit 700ms var(--ease-out-expo) backwards;
+}
+.star-glow {
+  filter: drop-shadow(0 0 6px color-mix(in oklab, var(--primary) 75%, transparent));
+}
+
 /* Backdrop behind screenshots, mixed from the project's own colour. */
 .tinted {
   background:
@@ -286,6 +385,19 @@
         transform: translateY(48px) scale(0.985);
       }
     }
+    /* Cards that fly in from one side, slightly turned. */
+    .fly {
+      animation: fly linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+    @keyframes fly {
+      from {
+        opacity: 0;
+        translate: var(--fly-x, 0) var(--fly-y, 0);
+        rotate: var(--fly-turn, 0deg);
+      }
+    }
     /* The timeline line fills as you scroll past it. */
     .trace {
       transform-origin: top;
@@ -296,6 +408,118 @@
     @keyframes trace {
       from {
         transform: scaleY(0);
+      }
+    }
+    /* Project cards lie back, then stand up. */
+    .tilt {
+      transform-origin: 50% 100%;
+      animation: tilt linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+    @keyframes tilt {
+      from {
+        opacity: 0.2;
+        transform: perspective(1100px) translateY(40px) rotateX(24deg) scale(0.94);
+      }
+    }
+    /* Three cards spread out from one pile. Stacked on narrow screens, they rise. */
+    .deal {
+      animation: reveal linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+    @container (width >= 56rem) {
+      .deal {
+        animation-name: deal;
+        animation-range: entry 0% cover 38%;
+      }
+    }
+    @keyframes deal {
+      from {
+        opacity: 0;
+        transform: translate(calc(var(--from) * var(--forward, 1) * 100%), 60px) rotate(calc(var(--from) * var(--forward, 1) * -7deg));
+      }
+      35% {
+        opacity: 1;
+      }
+    }
+    /* Small tiles pop in one column after the other. */
+    .pop-in {
+      animation: pop-in linear backwards;
+      animation-timeline: view();
+      animation-range: entry calc(var(--i) * 22%) entry calc(75% + var(--i) * 22%);
+    }
+    @keyframes pop-in {
+      from {
+        opacity: 0;
+        transform: scale(0.7);
+      }
+      75% {
+        transform: scale(1.04);
+      }
+    }
+    /* A text and its picture arrive from opposite sides. */
+    .slide-start,
+    .slide-end {
+      animation: slide-in linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+    .slide-start {
+      --side: -1;
+    }
+    .slide-end {
+      --side: 1;
+    }
+    @keyframes slide-in {
+      from {
+        opacity: 0;
+        transform: translateX(calc(var(--side) * var(--forward, 1) * 5rem));
+      }
+    }
+    /* Ticks are drawn as they're reached. */
+    .tick {
+      animation: tick linear backwards;
+      animation-timeline: view();
+      animation-range: cover 12% cover 26%;
+    }
+    @keyframes tick {
+      from {
+        clip-path: inset(0 100% 0 0);
+      }
+      to {
+        clip-path: inset(0);
+      }
+    }
+    /* A step's number fills in once the line reaches it. */
+    .step-on {
+      animation: step-on linear both;
+      animation-timeline: view();
+      animation-range: cover 38% cover 46%;
+    }
+    @keyframes step-on {
+      to {
+        background: var(--primary);
+        color: var(--primary-foreground);
+      }
+    }
+    /* The closing card's tiles move slower than the page. Its timeline is
+       named, because the card clips them and would become their scroller. */
+    .drift {
+      view-timeline: --drift;
+    }
+    .drift .tiles-side > svg {
+      height: calc(100% + 92px);
+      animation: drift linear both;
+      animation-timeline: --drift;
+    }
+    @keyframes drift {
+      from {
+        transform: translateY(-92px);
+      }
+      to {
+        transform: translateY(0);
       }
     }
   }
@@ -490,6 +714,24 @@
   animation-timing-function: var(--ease-out-expo);
 }
 
+/* Three panes on wide screens. The third stays closed until it's asked for. */
+@media (width >= 80rem) {
+  .workspace {
+    grid-template-columns: 15.5rem minmax(0, 1fr) 0rem;
+    transition: grid-template-columns 360ms var(--ease-out-expo);
+  }
+  .panel-open .workspace {
+    grid-template-columns: 15.5rem minmax(0, 1fr) 19.5rem;
+  }
+  .panel {
+    visibility: hidden;
+    transition: visibility 360ms;
+  }
+  .panel-open .panel {
+    visibility: visible;
+  }
+}
+
 /* The client around the page holds still while the answer changes. */
 .pane { view-transition-class: pane; }
 .pane-top { view-transition-name: pane-top; }
@@ -530,6 +772,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .tile-wave {
+    display: none;
+  }
   html {
     scroll-behavior: auto;
   }

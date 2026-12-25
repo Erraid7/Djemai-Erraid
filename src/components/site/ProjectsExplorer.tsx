@@ -82,7 +82,7 @@ export function ProjectGrid({ projects }: { projects: Project[] }) {
     <ul className="mt-8 grid gap-5 @2xl:grid-cols-2 @4xl:gap-6">
       {projects.map((p) => (
         <ViewTransition key={p.slug} default="card">
-          <li>
+          <li className="tilt">
             <ProjectCard project={p} heading="h2" />
           </li>
         </ViewTransition>

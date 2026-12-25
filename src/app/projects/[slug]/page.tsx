@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { TourAssistant } from "@/components/client/TourAssistant";
+import { Figure } from "@/components/site/CountUp";
 import { Gallery } from "@/components/site/Gallery";
 import { LinkButtons } from "@/components/site/LinkButtons";
 import { Page } from "@/components/site/PageTransition";
@@ -123,7 +124,7 @@ export default async function ProjectPage({ params }: Props) {
           {project.metrics.map((m) => (
             <div key={m.label} className="flex flex-col-reverse justify-end">
               <dt className="mt-1 text-muted-foreground">{m.plain ?? m.label}</dt>
-              <dd className="font-display text-4xl font-bold tracking-tight text-primary">{m.value}</dd>
+              <dd className="font-display text-4xl font-bold tracking-tight text-primary"><Figure value={m.value} /></dd>
             </div>
           ))}
         </dl>
@@ -165,7 +166,7 @@ export default async function ProjectPage({ params }: Props) {
           <ul className="mt-5 space-y-3.5 text-lg leading-relaxed">
             {study.results.map((r) => (
               <li key={r} className="flex gap-3">
-                <Check aria-hidden className="mt-1 size-5 shrink-0 text-primary" strokeWidth={2.5} />
+                <Check aria-hidden className="tick mt-1 size-5 shrink-0 text-primary" strokeWidth={2.5} />
                 {r}
               </li>
             ))}

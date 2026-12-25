@@ -27,12 +27,12 @@ export const DISCOVERABLE: DiscoverableEndpoint[] = [
   { method: "GET", url: "/api/services", label: "Services" },
   { method: "GET", url: "/api/projects", label: "All projects" },
   { method: "GET", url: "/api/playground/products", label: "Playground" },
+  { method: "GET", url: "/api/playground/hammer", label: "Rate limit" },
   { method: "POST", url: "/api/contact", label: "Contact" },
   { method: "POST", url: "/api/auth/login", label: "Login" },
 
   // Not linked anywhere. Reachable only by typing them in the request bar.
   { method: "GET", url: "/api/whoami", label: "whoami", secret: true },
-  { method: "GET", url: "/api/bugs", label: "bugs", secret: true },
   { method: "GET", url: "/api/coffee", label: "coffee", secret: true },
   { method: "GET", url: "/api/secret", label: "secret", secret: true },
 ];

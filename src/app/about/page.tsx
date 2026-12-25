@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Download } from "lucide-react";
+import { Photo } from "@/components/site/Photo";
 import { ContactDetails } from "@/components/site/ContactDetails";
 import { Leadership } from "@/components/site/Leadership";
 import { Page } from "@/components/site/PageTransition";
@@ -39,15 +40,16 @@ export default function AboutPage() {
             ) : null}
           </div>
         </header>
-        {/* eslint-disable-next-line @next/next/no-img-element -- already compressed */}
-        <img
+        <Photo
+          name="about"
           src={profile.aboutPhotoUrl}
           // Otherwise every page that links here downloads it in advance.
           fetchPriority="low"
           alt={profile.name}
           width={608}
           height={760}
-          className="aspect-4/5 w-full max-w-76 rounded-xl object-cover shadow-lift @max-2xl:order-first @max-2xl:max-w-52"
+          className="aspect-4/5 w-full max-w-76 rounded-xl shadow-lift @max-2xl:order-first @max-2xl:max-w-52"
+          imageClassName="size-full object-cover"
         />
       </div>
 

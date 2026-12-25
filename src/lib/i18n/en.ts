@@ -352,6 +352,7 @@ export const en = {
     text: "Something went wrong on my side. Trying again usually fixes it.",
     retry: "Try again",
   },
+  loading: { fonts: "fonts", photos: "photos", photo: "loading" },
   footer: {
     note: "Every page here is the answer to a real API request.",
     source: "Source code",

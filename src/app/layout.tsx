@@ -3,7 +3,9 @@ import { Bricolage_Grotesque, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { ClientProvider } from "@/components/client/ClientProvider";
 import { Workspace } from "@/components/client/Workspace";
+import { LoadingScreen } from "@/components/site/LoadingScreen";
 import { locale } from "@/lib/i18n";
+import { WATCH_PHOTOS } from "@/lib/loading";
 import { profile } from "@/lib/seed/profile";
 import { projects } from "@/lib/seed/projects";
 import { PAGES, pageForRequest } from "@/lib/routes";
@@ -100,9 +102,12 @@ const OLD_LINKS = Object.fromEntries(
 
 /**
  * Runs before first paint, so the wrong theme, a panel left open, or the home
- * page on the way to an old link never flash by.
+ * page on the way to an old link never flash by. "js" and "loading" let the
+ * covers over the page and its photos show: without JavaScript, they never do.
  */
-const PRE_PAINT = `try{var s=localStorage.getItem("${THEME_KEY}");if(s?s==="dark":matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.classList.add("dark");if(localStorage.getItem("${PANEL_KEY}")==="open")document.documentElement.classList.add("panel-open")}catch(e){}
+const PRE_PAINT = `document.documentElement.classList.add("js","loading");
+${WATCH_PHOTOS}
+try{var s=localStorage.getItem("${THEME_KEY}");if(s?s==="dark":matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.classList.add("dark");if(localStorage.getItem("${PANEL_KEY}")==="open")document.documentElement.classList.add("panel-open")}catch(e){}
 if(location.pathname==="/"&&location.hash){var p=${JSON.stringify(OLD_LINKS)}[location.hash];if(p&&p!=="/")location.replace(p)}`;
 
 export default function RootLayout({
@@ -121,6 +126,7 @@ export default function RootLayout({
     >
       <body>
         <script dangerouslySetInnerHTML={{ __html: PRE_PAINT }} />
+        <LoadingScreen />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}

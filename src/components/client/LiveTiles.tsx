@@ -2,11 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { STARS, Tiles } from "@/components/site/Tiles";
+import { pageUncovered } from "@/lib/loading";
 import { useClient } from "./ClientProvider";
 import { TileWake } from "./TileWake";
 
-/** Resolves once the page has finished changing, so nothing plays behind it. */
+/** Resolves once the page is in view and has finished changing, so nothing plays behind it. */
 async function pageSettled() {
+  await pageUncovered();
   const changing = document
     .getAnimations()
     .filter((a) => a.effect instanceof KeyframeEffect && a.effect.pseudoElement?.startsWith("::view-transition"));

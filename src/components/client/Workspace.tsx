@@ -120,7 +120,7 @@ function TopBar() {
 
       <Link href="/" className="flex min-w-0 items-center gap-2.5 rounded-md lg:w-54">
         {/* eslint-disable-next-line @next/next/no-img-element -- already the right size */}
-        <img src={profile.avatarUrl} alt="" width={36} height={36} className="size-9 shrink-0 rounded-md" />
+        <img src={profile.avatarSmallUrl} alt="" width={36} height={36} className="size-9 shrink-0 rounded-md" />
         <span className="truncate font-display text-lg font-semibold tracking-tight">Erraid Djemai</span>
       </Link>
 

@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { GET as getProjects } from "@/app/api/projects/route";
 import { GET as getSkills } from "@/app/api/skills/route";
+import { optimizedMedia } from "@/lib/media";
 import { caseStudies } from "@/lib/seed/caseStudies";
 import { projects } from "@/lib/seed/projects";
 import { services } from "@/lib/seed/services";
@@ -35,10 +36,12 @@ describe("projects", () => {
     }
   });
 
-  it("only point at local screenshots that exist", () => {
+  it("only point at local screenshots that exist, in every size (npm run photos)", () => {
     const local = projects.flatMap((p) => [...p.media, ...(p.art ? [p.art] : [])]).filter((m) => m.src.startsWith("/"));
     expect(local.length).toBeGreaterThan(0);
-    for (const { src } of local) expect(existsSync(`public${src}`), src).toBe(true);
+    const sizes = local.flatMap(({ src }) => [280, 1100, 1600].map((width) => optimizedMedia(src, width)));
+    expect(new Set(sizes).size).toBe(new Set(local.map((m) => m.src)).size * 3);
+    for (const src of sizes) expect(existsSync(`public${src}`), src).toBe(true);
   });
 
   it("each have a story, and no story is left without a project", () => {

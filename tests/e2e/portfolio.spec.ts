@@ -5,6 +5,8 @@ const PAGES = ["/", "/projects", "/projects/khatma", "/projects/hamsynet", "/pro
 
 const bar = (page: Page) => page.getByRole("region", { name: "Request bar" });
 const address = (page: Page) => page.getByLabel("Request address");
+/** The loading screen takes the mouse while it covers the page. */
+const uncovered = (page: Page) => expect(page.locator("#loading-screen")).toBeHidden();
 const response = (page: Page) => page.getByRole("region", { name: "Response" });
 const requests = (page: Page) => page.getByRole("navigation", { name: "Requests" });
 const message = (page: Page) => page.getByRole("textbox", { name: "Your message" });
@@ -272,6 +274,7 @@ test("on a phone, the bars leave room for the page", async ({ page }) => {
   const main = (await page.getByRole("main").boundingBox())!;
   expect(main.y).toBeLessThan(145);
   // Only the top bar stays while scrolling.
+  await uncovered(page);
   await page.mouse.wheel(0, 900);
   await expect(bar(page)).not.toBeInViewport();
   await expect(page.getByRole("button", { name: "Open menu" })).toBeInViewport();
@@ -288,6 +291,7 @@ test("leadership numbers count up to their real value", async ({ page }) => {
 test("the star under the mouse lights up, then fades once it leaves", async ({ page }) => {
   await page.goto("/services");
   await expect(response(page)).toContainText("200");
+  await uncovered(page);
   const box = (await page.locator(".tiles-page").boundingBox())!;
   const spark = page.locator(".tile-spark");
   await page.mouse.move(box.x + box.width - 150, box.y + 60);
@@ -308,6 +312,7 @@ test("a project card answers when it is pointed at", async ({ page }) => {
   const card = page.getByRole("main").getByRole("link", { name: /PharmaFlow/ }).first();
   const answer = card.locator(".answers-ok");
   await expect(answer).toHaveCSS("opacity", "0");
+  await uncovered(page);
   await card.hover();
   await expect(answer).toHaveCSS("opacity", "1");
   await page.mouse.move(5, 5);
@@ -468,6 +473,7 @@ test.describe("projects", () => {
   test("on a phone, a map explains a part right where it was tapped", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/projects/pharmaflow");
+    await uncovered(page);
     const identity = page.getByRole("main").getByRole("button", { name: /^Identity/ });
     await identity.click();
     const answer = page.getByText("Reads a signed cookie").filter({ visible: true });
@@ -601,6 +607,27 @@ test.describe("while the page loads", () => {
   });
 });
 
+test("photos come in the size they are shown at, and a card's photo carries over to its page", async ({ page }) => {
+  await page.goto("/projects");
+  const card = page.getByRole("main").getByRole("link", { name: /Khatma/ });
+  await expect(card.locator("img")).toHaveAttribute("src", "/screenshots/cards/khatma-home.webp");
+  await expect(card.locator("[data-photo]")).toHaveAttribute("data-photo", /ready|arrived/);
+
+  let release = () => {};
+  const released = new Promise<void>((resolve) => (release = resolve));
+  await page.route("/screenshots/khatma-home.webp", async (route) => {
+    await released;
+    await route.continue();
+  });
+  await card.click();
+  const large = page.getByRole("button", { name: "Enlarge" }).locator("img");
+  await expect(large).toHaveAttribute("src", "/screenshots/cards/khatma-home.webp");
+  await expect(large.locator("..").locator(".photo-wait")).toBeHidden();
+  release();
+  await expect(large).toHaveAttribute("src", "/screenshots/khatma-home.webp");
+  await expect(page.getByRole("button", { name: /^Show/ }).first().locator("img")).toHaveAttribute("src", /thumbs/);
+});
+
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
@@ -642,7 +669,7 @@ test("browsers keep the photos between visits, but not the pages", async ({ requ
     expect(response.status(), path).toBe(200);
     return response.headers()["cache-control"];
   };
-  for (const photo of ["/avatar.jpg", "/portrait.webp", "/smile.webp", "/screenshots/khatma-home.webp"]) {
+  for (const photo of ["/avatar-108.webp", "/portrait-840.webp", "/smile.webp", "/screenshots/khatma-home.webp", "/screenshots/cards/khatma-home.webp"]) {
     expect(await cache(photo), photo).toContain("max-age=604800, stale-while-revalidate");
   }
   for (const page of ["/", "/projects/khatma"]) expect(await cache(page), page).not.toContain("max-age=604800");

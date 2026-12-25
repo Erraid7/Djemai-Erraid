@@ -1,7 +1,10 @@
 /**
- * Cloudinary URL helpers.
+ * The right size of a project's screenshot, for where it is shown.
  *
- * Project media is authored as plain Cloudinary URLs in `src/lib/seed/*`
+ * Screenshots in /public/screenshots have two smaller copies, made by
+ * `npm run photos`: `cards` (960px) and `thumbs` (280px).
+ *
+ * The others are authored as plain Cloudinary URLs in `src/lib/seed/*`
  * (Cloudinary already does what `next/image` would). Those
  * raw URLs serve the original upload -- full-resolution PNG screenshots,
  * often 1-3 MB each. Cloudinary can transform on the fly from the URL alone,
@@ -9,8 +12,10 @@
  * automatic quality, and a sane max width for free, with no build config and
  * no change to the seed data.
  *
- * Everything degrades safely: a non-Cloudinary URL is returned untouched.
+ * Everything degrades safely: any other URL is returned untouched.
  */
+
+const LOCAL = "/screenshots/";
 
 const CLOUDINARY_UPLOAD = "/image/upload/";
 
@@ -33,9 +38,13 @@ function withTransform(src: string, transform: string): string {
 }
 
 /**
- * Display-quality URL: auto format, auto quality, capped width.
+ * Display-quality URL. On Cloudinary: auto format, auto quality, capped width.
  * `c_limit` only ever scales down, so smaller originals are never upscaled.
  */
 export function optimizedMedia(src: string, width = 1400): string {
+  if (src.startsWith(LOCAL)) {
+    const folder = width <= 280 ? "thumbs/" : width <= 1100 ? "cards/" : "";
+    return LOCAL + folder + src.slice(LOCAL.length);
+  }
   return withTransform(src, `f_auto,q_auto,c_limit,w_${width}`);
 }

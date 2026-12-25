@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
+    "photos": "node scripts/photos.mjs",
     "format": "prettier --write .",
     "test": "vitest run",
     "test:e2e": "playwright test"

@@ -23,7 +23,7 @@ import { skillsForPage } from "@/lib/skillEvidence";
 export const metadata: Metadata = { alternates: { canonical: SITE_URL } };
 
 // Client work first, then the biggest solo and team products.
-const FEATURED = ["pharmaflow", "khatma", "esi-flow", "ai-tour-assistant"].map(
+const FEATURED = ["hamsynet", "pharmaflow", "ai-tour-assistant", "khatma"].map(
   (slug) => findProject(slug)!,
 );
 
@@ -56,7 +56,7 @@ export default function HomePage() {
             className="rise mt-4 text-[clamp(2.2rem,5.4cqi,3.6rem)] leading-[0.99] font-bold tracking-[-0.035em]"
             style={{ "--i": 1 } as React.CSSProperties}
           >
-            {t.home.titleStart} <span className="marker whitespace-nowrap">{t.home.titleMark}</span> {t.home.titleEnd}
+            {t.home.titleStart} <span className="marker">{t.home.titleMark}</span> {t.home.titleEnd}
           </h1>
           <p className="rise mt-5 max-w-xl text-lg leading-relaxed text-muted-foreground" style={{ "--i": 2 } as React.CSSProperties}>
             {t.home.intro}
@@ -138,9 +138,9 @@ export default function HomePage() {
       </Section>
 
       <Section page="services" title={t.home.servicesTitle} text={t.home.servicesText} more={t.home.allServices}>
-        <ul className="grid gap-4 @4xl:grid-cols-3">
+        <ul className="grid gap-4 @2xl:grid-cols-2">
           {services.map((s, i) => (
-            <li key={s.id} className="deal" style={{ "--from": 1 - i } as React.CSSProperties}>
+            <li key={s.id} className="deal" style={{ "--from": 0.5 - (i % 2) } as React.CSSProperties}>
               <Link
                 href={`/contact?about=${s.id}`}
                 className="press group flex h-full flex-col rounded-xl border border-border bg-surface p-5 hover:border-post"

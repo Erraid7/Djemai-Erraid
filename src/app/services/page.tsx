@@ -13,7 +13,7 @@ import { services } from "@/lib/seed/services";
 export const metadata = pageMetadata(
   "/services",
   t.nav.services,
-  "Full-stack web applications, backend and API systems, and mobile-first web apps, built from idea to launch by a freelance developer in Algiers.",
+  "Full-stack web applications, backend systems and APIs, mobile-first web apps, deployment and data migration, by a freelance developer in Algiers.",
 );
 
 export default function ServicesPage() {

@@ -21,9 +21,9 @@ export const home = {
     { value: String(projects.length), label: "projects built" },
     { value: String(deployedCount), label: "live deployments" },
     // Not derivable from seed data. Counted as test cases in the two solo
-    // backends' repos (Khatma V1: 518, HamsyNet: 249) in Sept 2026, rounded
+    // backends' repos (Khatma: 657, HamsyNet: 257) in December 2026, rounded
     // down. Team projects are deliberately excluded.
-    { value: "750+", label: "automated tests in my solo backends" },
+    { value: "900+", label: "automated tests in my solo backends" },
     { value: String(skillCount), label: "technologies & practices" },
   ],
   about: profile.bio[0]!,

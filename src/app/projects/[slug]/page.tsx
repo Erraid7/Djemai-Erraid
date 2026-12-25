@@ -17,6 +17,7 @@ import { caseStudies } from "@/lib/seed/caseStudies";
 import { projects } from "@/lib/seed/projects";
 import { profile } from "@/lib/seed/profile";
 import { SITE_URL } from "@/lib/site";
+import { cn } from "@/lib/utils";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -120,7 +121,7 @@ export default async function ProjectPage({ params }: Props) {
       <div className="mt-10">{opening ?? inside}</div>
 
       {project.metrics?.length ? (
-        <dl className="mt-10 grid gap-x-10 gap-y-6 border-y border-border py-8 @xl:grid-cols-3">
+        <dl className={cn("mt-10 grid gap-x-10 gap-y-6 border-y border-border py-8", project.metrics.length === 4 ? "@xl:grid-cols-2 @3xl:grid-cols-4" : "@xl:grid-cols-3")}>
           {project.metrics.map((m) => (
             <div key={m.label} className="flex flex-col-reverse justify-end">
               <dt className="mt-1 text-muted-foreground">{m.plain ?? m.label}</dt>

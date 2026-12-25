@@ -26,7 +26,7 @@ const jetbrainsMono = JetBrains_Mono({
 
 const NAME = "DJEMAI Mohamed Erraid";
 const DESCRIPTION =
-  "Freelance full-stack web developer in Algiers. DJEMAI Mohamed Erraid builds complete web apps, from first idea to live site: see PharmaFlow, Khatma, ESI Flow and more.";
+  "Freelance full-stack developer in Algiers. DJEMAI Mohamed Erraid designs, builds and deploys complete web applications: see HamsyNet, PharmaFlow, Khatma and more.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

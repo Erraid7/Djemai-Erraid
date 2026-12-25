@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-const PAGES = ["/", "/projects", "/projects/khatma", "/projects/ai-tour-assistant", "/projects/refactoring-swarm", "/services", "/skills", "/experience", "/about", "/playground", "/contact"];
+const PAGES = ["/", "/projects", "/projects/khatma", "/projects/hamsynet", "/projects/wasl", "/projects/ai-tour-assistant", "/projects/refactoring-swarm", "/services", "/skills", "/experience", "/about", "/playground", "/contact"];
 
 const bar = (page: Page) => page.getByRole("region", { name: "Request bar" });
 const address = (page: Page) => page.getByLabel("Request address");
@@ -32,7 +32,7 @@ test.describe("contact", () => {
     await page.goto("/contact");
     await page.getByRole("link", { name: "Read the common questions" }).click();
     await expect(page).toHaveURL(/\/services#questions$/);
-    await expect(title(page, "What I can build for you")).toBeVisible();
+    await expect(title(page, "Services")).toBeVisible();
     const answer = page.getByText("You get 6 months of free technical support");
     await expect(answer).toBeHidden();
     // Clicking while the page is still changing makes Playwright scroll it.
@@ -82,7 +82,7 @@ test.describe("request bar", () => {
     await expect(title(page, /Skills/)).toBeVisible();
     await expect(address(page)).toHaveValue("/api/skills");
     await page.goBack();
-    await expect(title(page, /I build web apps/)).toBeVisible();
+    await expect(title(page, /Full-stack systems/)).toBeVisible();
     await expect(address(page)).toHaveValue("/api/home");
   });
 
@@ -262,7 +262,7 @@ test.describe("the technical panel", () => {
     await panel(page).getByRole("button", { name: /Ask for something that doesn't exist/ }).click();
     await expect(response(page)).toContainText("404");
     await page.getByRole("button", { name: "Back to the page" }).click();
-    await expect(title(page, /I build web apps/)).toBeVisible();
+    await expect(title(page, /Full-stack systems/)).toBeVisible();
   });
 });
 
@@ -401,7 +401,7 @@ test.describe("projects", () => {
     await expect(page.getByRole("status").filter({ hasText: "4 projects" })).toBeVisible();
     await expect(address(page)).toHaveValue("/api/projects?stack=PostgreSQL");
     await page.getByRole("button", { name: "Show all projects" }).click();
-    await expect(page.getByRole("status").filter({ hasText: "8 projects" })).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: "9 projects" })).toBeVisible();
   });
 
   test("screenshots open full screen and follow the arrow keys", async ({ page }) => {
@@ -523,7 +523,7 @@ test.describe("without JavaScript", () => {
 
   test("all projects are listed, and each has its story and metadata", async ({ page }) => {
     await page.goto("/projects");
-    await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(8);
+    await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(9);
     await page.goto("/projects/khatma");
     await expect(page).toHaveTitle(/^Khatma/);
     await expect(page.getByRole("heading", { name: "The problem" })).toBeVisible();

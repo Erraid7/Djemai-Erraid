@@ -1,8 +1,8 @@
 import {
-  siApachemaven, siCloudflare, siCloudinary, siCss, siDjango, siDocker, siExpress,
-  siFastify, siFigma, siFirebase, siGit, siGithub, siHtml5, siJavascript,
-  siJsonwebtokens, siMongodb, siMongoose, siNextdotjs, siNodedotjs, siOllama,
-  siOpenjdk, siPostgresql, siPrisma, siPwa, siPython, siReact, siReactquery,
+  siApachemaven, siCaddy, siChartdotjs, siCloudflare, siCloudinary, siCss, siDjango, siDocker, siExpress,
+  siFastify, siFigma, siFirebase, siGit, siGithub, siHtml5, siJavascript, siJquery,
+  siJsonwebtokens, siLeaflet, siLinux, siMongodb, siMongoose, siMysql, siNextdotjs, siNodedotjs, siOllama,
+  siOpenjdk, siPhp, siPostgresql, siPrisma, siPwa, siPython, siReact, siReactquery,
   siRedis, siRender, siSequelize, siTailwindcss, siTypescript, siVercel, siVitest,
   siZod,
 } from "simple-icons";
@@ -48,6 +48,14 @@ const ICONS: Record<string, string> = {
   Figma: siFigma.path,
   PWA: siPwa.path,
   Maven: siApachemaven.path,
+  PHP: siPhp.path,
+  MySQL: siMysql.path,
+  jQuery: siJquery.path,
+  Leaflet: siLeaflet.path,
+  "Chart.js": siChartdotjs.path,
+  Caddy: siCaddy.path,
+  "Linux VPS": siLinux.path,
+  "Linux servers": siLinux.path,
 };
 
 export const techIcon = (name: string): string | undefined => ICONS[name];

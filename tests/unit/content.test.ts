@@ -31,12 +31,12 @@ describe("projects", () => {
 
   it("have a card to show: a screenshot or a headline number", () => {
     for (const p of projects) {
-      expect(p.media[p.cover ?? 0] ?? p.metrics?.[0], p.name).toBeTruthy();
+      expect(p.media[p.cover ?? 0] ?? p.art ?? p.metrics?.[0], p.name).toBeTruthy();
     }
   });
 
   it("only point at local screenshots that exist", () => {
-    const local = projects.flatMap((p) => p.media).filter((m) => m.src.startsWith("/"));
+    const local = projects.flatMap((p) => [...p.media, ...(p.art ? [p.art] : [])]).filter((m) => m.src.startsWith("/"));
     expect(local.length).toBeGreaterThan(0);
     for (const { src } of local) expect(existsSync(`public${src}`), src).toBe(true);
   });
@@ -63,7 +63,8 @@ describe("projects", () => {
 
   it("never link to a confidential one", () => {
     const { links, media } = projects.find((p) => p.slug === "hamsynet")!;
-    expect(media).toEqual([]);
+    // Only the pictures made for this site, whose data is invented.
+    for (const { src } of media) expect(src).toMatch(/^\/screenshots\/hamsynet-/);
     expect([links.live.url, links.github.url, links.demoVideo.url]).toEqual([undefined, undefined, undefined]);
   });
 

@@ -13,18 +13,18 @@ export const experience: ExperienceEntry[] = [
     org: "Independent",
     period: "2025 – Present",
     bullets: [
-      "I build complete systems directly for clients, from the first requirements to deployment. PharmaFlow is a live, mobile-first platform for a pharmacy, and HamsyNet is a confidential Arabic mini-ERP for a private organisation.",
-      "I work alone across the full stack: the database, the API and its security, the background jobs, and the interface on top.",
+      "I design, build and deploy complete systems directly for clients. PharmaFlow is a mobile-first ordering platform used by a pharmacy, and HamsyNet is a confidential platform that manages the members and structure of a national organisation.",
+      "I work across the full stack: data model, API and security, background jobs, interface, and the server itself. For HamsyNet, that included putting eight Docker services in production and migrating more than 6,400 member records.",
     ],
   },
   {
     role: "AI/Backend Engineering Intern",
     org: "Alias Agency",
     period: "07/2026 – 09/2026",
-    numbers: [{ value: "20% → 46%", label: "top suggestions that fit" }, { value: "3", label: "languages" }],
+    numbers: [{ value: "1,400+", label: "automated tests" }, { value: "7", label: "step pipeline" }],
     bullets: [
-      "Co-built, in a team of two interns, a chat assistant for a client's tourism platform. People describe a trip in French, English, Arabic or basic Darija and get real tours they can book.",
-      "Designed the search behind it, which combines database filters with multilingual semantic re-ranking. It lifted precision@3 on vague requests from 20% to 46%, and every suggestion is checked against the live database before it's shown.",
+      "Co-built, in a team of two interns, a chat assistant for a client's tourism platform. People describe a trip in French, English, Arabic or basic Darija and get real tours they can book. It is covered by more than 1,400 automated tests.",
+      "Designed a 7-step pipeline where the self-hosted language model only understands the request and writes the reply. The database selects the tours, and a final check removes any sentence with a price or tour it can't confirm.",
     ],
   },
   {
@@ -49,7 +49,7 @@ export const experience: ExperienceEntry[] = [
     org: "Club Scientifique de l'ESI (CSE)",
     period: "08/2024 – 07/2025",
     numbers: [{ value: "120", label: "participants" }, { value: "50", label: "committee members" }],
-    bullets: ["Delivered DATAHACK 2, the largest edition at the time with 120 participants, by coordinating a committee of 50."],
+    bullets: ["Delivered DATAHACK 2, with 120 participants, by coordinating a committee of 50."],
   },
   {
     role: "Workshop Instructor & Multimedia Member",
@@ -58,7 +58,7 @@ export const experience: ExperienceEntry[] = [
     numbers: [{ value: "5", label: "workshops" }, { value: "~20", label: "students each" }],
     bullets: [
       "Designed and delivered 5 technical workshops (C, Pascal, HTML/CSS/JS, Back-End, GitHub) to ~20 students per session.",
-      "Supported club media and helped organise DATAHACK 1.",
+      "Supported club media and helped organise DATAHACK 1, with 120 participants.",
     ],
   },
 ];

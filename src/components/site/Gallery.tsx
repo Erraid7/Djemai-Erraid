@@ -56,6 +56,8 @@ export function Gallery({ project }: { project: Project }) {
         </ShotFrame>
       </div>
 
+      {project.mediaNote ? <p className="mt-3 px-1 text-[15px] text-muted-foreground">{project.mediaNote}</p> : null}
+
       {many ? (
         <ul className="mt-4 flex gap-3 overflow-x-auto p-1">
           {media.map((item, i) => (

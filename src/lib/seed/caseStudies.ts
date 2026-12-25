@@ -4,78 +4,90 @@ import type { CaseStudy } from "@/lib/types";
  * The story behind each project, by slug. Kept apart from `projects.ts` so
  * these texts stay on the server: menus and search only need the short facts.
  *
- * Checked in December 2026 against each project's repository where it is
- * public (PharmaFlow, ESI Flow, Refactoring Swarm, ESI Run). HamsyNet, Khatma
- * and the AI assistant only repeat what this site already said about them.
+ * Checked in December 2026 against each project's repository, and for the AI
+ * assistant against the internship's final report.
  */
 export const caseStudies: Record<string, CaseStudy> = {
   "ai-tour-assistant": {
     demo: "tours",
     problem:
-      "A tourism platform wanted its customers to describe a trip in their own words, in French, English, Arabic or basic Darija, and get tours they can book. Language models write well, but they also invent things, and an invented tour is worse than no answer.",
+      "People don't think in search filters. They want “a calm family weekend near Algiers, not too expensive”, often in a mix of languages, and a strict form answers with an empty list. A language model understands them, but it can also invent a tour, a price or a date, and the company would have to answer for it.",
     solution:
-      "I built a chat assistant with a fellow intern, as a Django app and a React chat widget. The model reads the request and writes the reply. The tours themselves always come from the platform's own database.",
+      "A chat assistant that joins the existing platform, built by a team of two as a Django service and a React widget. It understands the request, asks for what's missing one question at a time, and shows real tours with their price and a booking link. The model runs on the company's own hardware, so conversations never leave it.",
     map: {
       layers: [
         {
           label: "People",
-          parts: [{ id: "traveller", name: "Traveller", text: "Writes in French, English, Arabic or basic Darija, in their own words." }],
+          parts: [{ id: "traveller", name: "Traveller", text: "Writes in French, English, Arabic or basic Darija, in their own words. No account needed." }],
         },
         {
           label: "Screen",
-          parts: [{ id: "widget", name: "Chat widget", tech: "React", text: "Shows tour cards as soon as they're ready, while the text is still being written." }],
+          parts: [{ id: "widget", name: "Chat widget", tech: "React", text: "Shows the tour cards as soon as they're found, while the reply is still being written. It turns right to left for Arabic." }],
         },
         {
-          label: "Assistant",
+          label: "Understand the request",
           parts: [
-            { id: "understand", name: "Understand", tech: "Ollama", text: "The language model turns a sentence into search criteria, and remembers what was said earlier in the conversation." },
-            { id: "filter", name: "Filter", tech: "Django", text: "Ordinary database queries remove every tour that breaks a firm requirement." },
-            { id: "rank", name: "Rank", tech: "pgvector", text: "Compares meanings across languages, so a vague wish still finds the closest tours." },
-            { id: "check", name: "Check", tech: "Django", text: "Looks each suggestion up in the live database before anyone sees it." },
+            { id: "remember", name: "1. Remember", tech: "Python", text: "Reloads what was already said, so nobody is asked the same thing twice and a budget can be corrected later." },
+            { id: "understand", name: "2. Read", tech: "Ollama", text: "The language model turns the sentence into structured fields: destination, dates, budget, people, theme." },
+            { id: "clean", name: "3. Clean up", tech: "Python", text: "Dates, durations, budgets and place names are resolved by code, because a model gets arithmetic wrong." },
+            { id: "decide", name: "4. Decide", tech: "Python", text: "Plain logic chooses what to do: search, ask one question, redirect, or hand over to support." },
+          ],
+        },
+        {
+          label: "Answer it",
+          parts: [
+            { id: "search", name: "5. Search", tech: "pgvector", text: "Strict SQL filters keep only tours that are open, available and within budget. Semantic ranking then puts the closest ones first." },
+            { id: "write", name: "6. Write", tech: "Ollama", text: "The model writes two or three sentences about the tours that were found, and nothing else." },
+            { id: "check", name: "7. Check", tech: "Python", text: "Compares every tour, price and group size in the reply with the database. A sentence it can't confirm is removed." },
           ],
         },
         {
           label: "Data",
-          parts: [{ id: "tours", name: "Tours", tech: "PostgreSQL", text: "The only source of truth about which tours exist." }],
+          parts: [{ id: "tours", name: "Tours and sessions", tech: "PostgreSQL", text: "The only source of truth about what can be booked." }],
         },
       ],
       journey: {
         title: "“Somewhere calm by the sea, not too expensive”",
         steps: [
           { at: "traveller", text: "Someone types a wish, with no dates and no filters." },
-          { at: "widget", text: "The chat sends it and gets ready to show cards." },
+          { at: "remember", text: "The conversation so far is loaded." },
           { at: "understand", text: "The model picks out what matters: seaside, calm, low budget." },
-          { at: "filter", text: "Tours that can't fit are removed." },
-          { at: "tours", text: "Only tours that really exist come back." },
-          { at: "rank", text: "“Calm” isn't a filter, so the rest are sorted by meaning." },
-          { at: "check", text: "Each suggestion is verified one last time. If nothing fits, it says so." },
-          { at: "widget", text: "The cards appear first, and the written reply follows." },
+          { at: "clean", text: "“Not too expensive” becomes a budget the database can use." },
+          { at: "decide", text: "There is enough to search, so no question is needed." },
+          { at: "search", text: "Tours that don't fit are removed, and the rest are sorted by meaning." },
+          { at: "tours", text: "Only tours that can be booked come back." },
+          { at: "widget", text: "The cards appear straight away." },
+          { at: "write", text: "The model writes a short reply about them." },
+          { at: "check", text: "Every price and tour in it is verified before anyone reads it." },
         ],
       },
     },
     decision: {
-      title: "The model never decides what exists",
+      title: "The model proposes, the database decides",
       choice:
-        "The easy way is to let the model answer freely. We kept it away from the facts instead: it understands and it writes, and plain database queries choose the tours.",
-      cost: "Sometimes the right answer is to recommend nothing. That's one of the three acceptance scenarios, and it passes.",
+        "Letting a model answer freely would have been quicker to build. We use it in two steps out of seven, to understand and to write. Ordinary code does the rest, so the behaviour is predictable and can be tested.",
+      cost: "Sometimes the right answer is no tour at all. Asked for a luxury cruise in the Maldives, the assistant says it has none and suggests widening the search.",
     },
     results: [
-      "Top suggestions that fit a vague request went from 20% to 46%.",
-      "All three acceptance scenarios pass.",
-      "It fits into the client's existing code without changing any of it.",
+      "All three acceptance scenarios pass: a guided request, a request with no match, and a request in Darija.",
+      "On a GPU, tour cards appear after 1.8 seconds and the full answer after about 4.",
+      "It joins the client's platform without changing its code, and an automated test compares every original file to prove it.",
+      "Requests that find nothing are logged, so the business can see which tours its customers are missing.",
     ],
     details: [
-      "Hybrid retrieval: hard database filters first, then multilingual semantic re-ranking with pgvector.",
-      "Precision@3 on vague requests rose from 20% to 46%, and intent accuracy on follow-up turns reached 92%.",
-      "Streamed responses, conversation memory, and a suite of more than 1,400 tests, packaged with Docker.",
+      "Self-hosted Qwen3 through Ollama, with BGE-M3 multilingual embeddings: no paid API, and no conversation sent abroad.",
+      "Hybrid retrieval (RAG) inside PostgreSQL: SQL filters and pgvector ranking work on the same data, so they can't fall out of step. On vague requests, this more than doubled the share of relevant suggestions.",
+      "Streaming with Server-Sent Events, signed conversation tokens, a limit of 20 requests an hour per visitor, and protection against prompt injection.",
+      "We fine-tuned a LoRA adapter for Darija, measured it, and rejected it: it broke the structured output the search depends on. Darija remains the weakest language.",
+      "More than 1,400 pytest tests, and labelled messages to evaluate each language.",
     ],
   },
 
   hamsynet: {
     problem:
-      "A private organisation had outgrown its old system. It needed its members, its hierarchy, its roles and its internal files in one place, in Arabic, for people who aren't technical.",
+      "The organisation had outgrown its old system. Member records, positions and documents had to live in one place, in Arabic, with each office seeing only the territory it is responsible for.",
     solution:
-      "I rebuilt it from scratch, alone, as a small management system. The whole interface is in Arabic and reads from right to left, and what each person can do follows their real position in the organisation.",
+      "A right-to-left web application on top of a Fastify API, with a member directory, an organisation chart, positions, approval requests, analytics and digitally signed membership cards. I then moved the data from the old system and put the whole platform into production.",
     map: {
       layers: [
         {
@@ -93,16 +105,16 @@ export const caseStudies: Record<string, CaseStudy> = {
           label: "API",
           parts: [
             { id: "signin", name: "Sign-in", tech: "JWT", text: "Short-lived access with a refresh token, both in cookies that scripts can't read. Passwords are hashed with Argon2." },
-            { id: "rights", name: "Permissions", tech: "Fastify", text: "Asks two questions: does this role allow it, and is this inside the person's territory?" },
+            { id: "rights", name: "Permissions", tech: "Fastify", text: "Asks two questions: does this person's position allow it, and is this inside their territory?" },
             { id: "workers", name: "Workers", tech: "BullMQ", text: "Seven queues take the slow work: notifications, virus scanning, email, exports and more." },
           ],
         },
         {
           label: "Data",
           parts: [
-            { id: "db", name: "Records", tech: "PostgreSQL", text: "26 data models, reached through a connection pooler." },
+            { id: "db", name: "Records", tech: "PostgreSQL", text: "26 data models with their audit history, reached through a connection pooler." },
             { id: "queue", name: "Queue and cache", tech: "Redis", text: "Holds the jobs waiting for a worker, and answers that are needed often." },
-            { id: "files", name: "Files", tech: "Cloudflare R2", text: "Internal files live in object storage, outside the database." },
+            { id: "files", name: "Files", tech: "Garage (S3)", text: "Internal files live in S3-compatible storage on the client's own server, outside the database." },
           ],
         },
       ],
@@ -112,7 +124,7 @@ export const caseStudies: Record<string, CaseStudy> = {
           { at: "lead", text: "A bureau lead makes the change." },
           { at: "app", text: "The interface sends it to the API." },
           { at: "signin", text: "The API checks who is asking." },
-          { at: "rights", text: "It checks the role, then the territory." },
+          { at: "rights", text: "It checks the position, then the territory." },
           { at: "db", text: "The change is saved." },
           { at: "queue", text: "The notifications are queued, so nobody waits for them." },
           { at: "workers", text: "A worker sends them in the background." },
@@ -121,29 +133,30 @@ export const caseStudies: Record<string, CaseStudy> = {
       },
     },
     decision: {
-      title: "Permissions that follow the real hierarchy",
+      title: "Permissions follow the organisation chart",
       choice:
-        "A simple admin and user split would have been quicker. In this organisation, authority depends on the level and on the territory, so I modelled that: each right is granted for a role, inside a given area.",
-      cost: "Every request has to be checked against both, which is far more work than a simple split.",
+        "A right belongs to a position, inside a territory. When someone takes or leaves a position, their access changes with it, and no administrator has to remember to do it.",
+      cost: "Every request has to be checked against the position and the territory, which is far more work than a simple split between users and admins.",
     },
     results: [
-      "The old system is replaced by one platform, entirely in Arabic.",
-      "More than 240 tests run against a real database, a real queue and real file storage.",
-      "It's complete and hosted. Out of respect for the client, there's no public link and no screenshots.",
+      "In production on the client's own server, in place of the old system.",
+      "More than 6,400 member records migrated, with an import that can run twice without creating duplicates.",
+      "More than 250 tests run against a real database, a real queue and real file storage.",
     ],
     details: [
-      "Fastify, Prisma and PostgreSQL behind a connection pooler, with 26 data models.",
-      "Redis for caching, idempotency and seven BullMQ queues, including virus scanning and materialized-view refreshes.",
-      "Prometheus metrics, with OpenTelemetry and Sentry hooks, from the start.",
-      "A strictly typed API layer ran on a full mock backend during development, then switched to the real one with a single environment variable.",
+      "Eight Docker services on a private VPS: Caddy for HTTPS, Next.js, the API, a job worker, PostgreSQL, PgBouncer, Redis and Garage.",
+      "Every update backs up the database, runs the migrations, checks the service's health and runs automated smoke tests. One command restores the previous version.",
+      "Seven BullMQ queues for notifications, email, exports and virus scanning.",
+      "A hardened server: SSH keys, a firewall, fail2ban, and backups with a tested restore.",
+      "Audit history, idempotent requests, Prometheus metrics, and membership cards with a signed QR code.",
     ],
   },
 
   "esi-flow": {
     problem:
-      "When something breaks at school, someone has to hear about it, assign it and follow it until it's fixed. ESI had no single place to do that.",
+      "Equipment failures at school were reported informally, with no single place to assign and follow a repair.",
     solution:
-      "I led a team of five that built it. Staff and students report a problem, admins decide what happens to it, and technicians handle the repair. Everyone sees where it stands.",
+      "A web platform that covers the whole life of a request, with a dashboard for each role. Planned maintenance opens its own requests when the date comes. I led the team of five, designed the architecture and the database, and wrote most of the backend.",
     map: {
       layers: [
         {
@@ -190,7 +203,7 @@ export const caseStudies: Record<string, CaseStudy> = {
       },
     },
     decision: {
-      title: "Let the calendar report problems too",
+      title: "The calendar reports problems too",
       choice:
         "Most systems wait for something to break. Here, equipment can have a maintenance interval or a season, and scheduled jobs open the request when the day comes.",
       cost: "The jobs run inside the API, which keeps the hosting simple, but the server has to be awake at that hour.",
@@ -201,7 +214,7 @@ export const caseStudies: Record<string, CaseStudy> = {
       "Preventive maintenance opens its own requests.",
     ],
     details: [
-      "I designed the system and the database, coordinated the team in Agile sprints, and wrote most of the Express and PostgreSQL backend.",
+      "Express API with Sequelize and PostgreSQL, scheduled jobs and email notifications, delivered in Agile sprints.",
       "JWT sign-in, with a separate dashboard for each of the three roles.",
       "Equipment-status charts, filterable tables that can be exported, and a dark mode.",
     ],
@@ -209,9 +222,9 @@ export const caseStudies: Record<string, CaseStudy> = {
 
   khatma: {
     problem:
-      "Memorizing the Quran takes years. It needs a plan, daily work and constant revision, and it's hard to keep track of all that alone.",
+      "Memorizing the Quran takes years, and older pages fade while new ones are learned. Paper notebooks can't tell a student which pages need attention today.",
     solution:
-      "I'm designing and building Khatma alone. The first version is live, for students who manage their own plan: they log each day, and the platform keeps their revision and progress up to date.",
+      "An installable web app where a student sets a plan, logs each day's work and gets a computed list of pages to revise. The first version is online, and a complete redesign is under way.",
     map: {
       layers: [
         {
@@ -252,20 +265,88 @@ export const caseStudies: Record<string, CaseStudy> = {
       },
     },
     decision: {
-      title: "Prototype everything, then ship one part",
+      title: "The revision engine is pure logic",
       choice:
-        "I first built the complete vision as a demo that ran only in the browser, with every role. Then I built a real backend for a single journey, the student who works alone, and put that online.",
-      cost: "The demo's engine had to be replaced by the real one, and teachers and parents have to wait for V2.",
+        "The code that decides what to revise never touches the database or the clock. It can be checked against more than 120 recorded cases, so a change can't silently alter a student's plan.",
+      cost: "Everything it needs has to be loaded and passed to it, which takes more code around it.",
     },
     results: [
-      "V1 is live, on a real backend with more than 500 automated tests.",
-      "I'm now redesigning the product from the ground up.",
-      "Teachers, parents and a native app are planned for V2.",
+      "The first version is online, for students who follow their own plan.",
+      "The redesign already covers the public pages, sign-in and the whole student side.",
+      "Teachers, parents and a native app are planned for later.",
     ],
     details: [
-      "Fastify, Prisma and PostgreSQL, with session-based sign-in and Argon2 password hashing.",
-      "The hardest part was keeping 22 related data models and their rules coherent as the platform grew.",
-      "An installable PWA, entirely in Arabic and right to left.",
+      "Fastify, Prisma and PostgreSQL, with 22 data models and more than 650 backend tests.",
+      "The frontend's TypeScript types are the API contract, shared with the backend.",
+      "Entries made offline are queued and sent later, without being saved twice.",
+      "The whole interface was designed right to left, in Arabic, for phones first.",
+    ],
+  },
+
+  wasl: {
+    problem:
+      "Research cooperation projects are declared in scattered ways, so nobody can say how many were submitted, which programmes work, or why projects are refused.",
+    solution:
+      "Four separate workspaces for researchers, institutions, the ministry and the super administrator, with project tracking, support requests, failure analysis and an interactive map of partner countries.",
+    map: {
+      layers: [
+        {
+          label: "People",
+          parts: [
+            { id: "researcher", name: "Researcher", text: "Declares projects, from a first intention to the final decision, and asks for support when something blocks." },
+            { id: "institution", name: "Institution", text: "Verifies the accounts of its own researchers and follows their projects." },
+            { id: "ministry", name: "Ministry", text: "Sees the whole country: programmes, partners, results and reasons for failure." },
+          ],
+        },
+        {
+          label: "Screen",
+          parts: [{ id: "views", name: "Pages", tech: "jQuery", text: "In English, French and Arabic, light or dark. Every page and form still works without JavaScript." }],
+        },
+        {
+          label: "My PHP framework",
+          parts: [
+            { id: "router", name: "Router", tech: "PHP", text: "The single entry point. It checks the role and the security token before any page runs." },
+            { id: "services", name: "Business rules", tech: "PHP", text: "Decides which status can follow which, who owns a record, and what must be saved together." },
+            { id: "models", name: "Models", tech: "PHP", text: "The only place where SQL is written, always as prepared statements." },
+          ],
+        },
+        {
+          label: "Data",
+          parts: [
+            { id: "db", name: "Records", tech: "MySQL", text: "42 tables linked by 63 foreign keys, with a history of every change." },
+          ],
+        },
+      ],
+      journey: {
+        title: "A project is refused, and the reason is not lost",
+        steps: [
+          { at: "institution", text: "An institution verifies a researcher's account." },
+          { at: "researcher", text: "The researcher declares a project and submits it to a programme." },
+          { at: "views", text: "Later the answer comes back: refused. They record it in the form." },
+          { at: "router", text: "The request is accepted only with the right role and a valid token." },
+          { at: "services", text: "A refusal needs at least one reason, so the form can't skip it." },
+          { at: "models", text: "The status, the reasons and the history are saved together, or not at all." },
+          { at: "db", text: "The project keeps its full story." },
+          { at: "ministry", text: "The ministry sees which reasons come back most, by programme and by field." },
+        ],
+      },
+    },
+    decision: {
+      title: "No framework, on purpose",
+      choice:
+        "The course required plain PHP. I wrote the router, the database layer, the sessions and the view classes, so I had to solve what a framework usually hides: CSRF protection, access rules, transactions and escaping.",
+      cost: "About 25,000 lines of PHP to write and test, including parts a framework would have given me.",
+    },
+    results: [
+      "154 automated tests, with more than 3,400 checks, all passing.",
+      "Every page stayed under 0.4 seconds with more than 1,000 projects loaded, measured locally.",
+      "Complete in three languages, with the Arabic version laid out right to left.",
+    ],
+    details: [
+      "Object-oriented MVC with a service layer: SQL lives only in the models, and every query is a prepared statement.",
+      "Role and ownership checks on every action, CSRF tokens on every form, and escaped output.",
+      "Interactive map with Leaflet, dashboards with Chart.js, and CSV exports.",
+      "Audit log, email outbox, and jQuery and Ajax that only add comfort.",
     ],
   },
 
@@ -273,7 +354,7 @@ export const caseStudies: Record<string, CaseStudy> = {
     problem:
       "The pharmacy's desktop software was never kept up to date. A missing product went unnoticed until a customer asked for it.",
     solution:
-      "Now staff flag a missing product from their phone the moment they notice it. The manager works from one shared list, and marks each product as ordered once it's bought.",
+      "A phone-friendly web app backed by a secured API. Staff report a missing product the moment they notice it. The manager orders from one shared list and controls the staff accounts.",
     map: {
       layers: [
         {
@@ -314,13 +395,13 @@ export const caseStudies: Record<string, CaseStudy> = {
       },
     },
     decision: {
-      title: "Two separate programs",
+      title: "Two independent deployments",
       choice:
-        "The interface and the API could have been a single project. I split them, so each one can be updated, moved or scaled without touching the other.",
+        "The interface and the API are hosted separately, so one can be updated or moved without touching the other.",
       cost: "They live at two addresses, so the cookies and the list of allowed sites have to be set up exactly right.",
     },
     results: [
-      "Live in production, for a real pharmacy.",
+      "In production, used by a real pharmacy.",
       "One shared list for the whole team, up to date from any phone.",
       "It works from the smallest phones to a desktop screen.",
     ],
@@ -333,9 +414,9 @@ export const caseStudies: Record<string, CaseStudy> = {
 
   "refactoring-swarm": {
     problem:
-      "Cleaning up code is repetitive: find what's wrong, fix it, check that nothing broke, and start again. Could AI agents run that loop on their own?",
+      "Cleaning up code is repetitive: find the issues, fix them, check that nothing broke, and start again.",
     solution:
-      "In a team of five, we gave each agent one job. The Auditor makes a plan, the Fixer applies it, and the Judge checks the result. I wrote the three agents and the loop that connects them.",
+      "Three agents share one state. The Auditor makes a plan, the Fixer applies it, and the Judge checks the result. When tests fail, the Judge's errors become the Fixer's next instructions, for 10 attempts at most. I wrote the agents and the loop, in a team of five.",
     run: {
       steps: [
         {
@@ -385,7 +466,7 @@ export const caseStudies: Record<string, CaseStudy> = {
     decision: {
       title: "The Judge runs real tools",
       choice:
-        "An AI could have graded the work of another AI. Instead, the Judge runs pytest and Pylint, the tools Python developers use, and the tests decide whether the loop stops.",
+        "The Judge doesn't give opinions. It runs pytest and Pylint, the tools Python developers use, so the result is measured and not guessed by another model.",
       cost: "Tools only see what they check. With no tests in this folder, a function that counts forever got a note about its bug instead of a fix, and still scored full marks.",
     },
     results: [
@@ -402,23 +483,27 @@ export const caseStudies: Record<string, CaseStudy> = {
 
   "cse-website": {
     problem:
-      "The club brings together over 1,000 students, and it needed a public home for its events, its partners and its members.",
+      "The club needed a public home for its events, partners and members, and its datathon needed its own identity and registration page.",
     solution:
-      "I contributed to the site as a frontend developer. I built components used across its pages, and the band of sponsors that keeps scrolling.",
+      "Responsive components for the club's site, including its sponsor band. On DATAHACK 2.0, I built the navigation bar and the footer, and worked on the hero, mentors, partners and about sections.",
     decision: {
       title: "A sponsor band that follows you",
       choice:
         "A band like this usually loops on a timer. This one reacts to the direction you scroll, so it feels connected to the page.",
     },
-    results: ["Live today, at cse.club.", "I also led the club as its president in 2025 and 2026."],
-    details: ["Responsive components in Next.js, TypeScript and Tailwind CSS.", "An infinite slider with direction-reactive animation."],
+    results: ["Both sites are online today.", "I went on to lead the club as its president, in 2025 and 2026."],
+    details: [
+      "Next.js, React and Tailwind CSS on both sites.",
+      "Built in a team, through Git and code merges.",
+      "An infinite slider with direction-reactive animation.",
+    ],
   },
 
   "esi-run": {
     problem:
-      "A transport network has to manage its users, its passes and its complaints, without losing a single record.",
+      "A transport network has to issue and validate passes and follow complaints, without losing a record.",
     solution:
-      "I built a desktop app that does all three. Staff create accounts, issue and validate passes, and follow each complaint until it's resolved.",
+      "A JavaFX desktop application where staff create accounts, issue and validate passes, and follow each complaint until it's resolved. Its business rules are kept separate from its screens.",
     decision: {
       title: "Plain files, thoroughly tested",
       choice:
@@ -431,7 +516,7 @@ export const caseStudies: Record<string, CaseStudy> = {
       "The code is open source.",
     ],
     details: [
-      "Java and JavaFX, with the business rules kept apart from the screens.",
+      "Object-oriented design in Java, with inheritance across pass and user types.",
       "Test programs for users, passes, complaints and persistence.",
     ],
   },

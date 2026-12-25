@@ -1,4 +1,5 @@
 import { ViewTransition } from "react";
+import { t } from "@/lib/i18n";
 import { optimizedMedia } from "@/lib/media";
 import type { Project } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -35,14 +36,15 @@ export const tint = (project: Pick<Project, "tint">) =>
 
 /** The top half of a project card: its screenshot, or its headline number. */
 export function ProjectShot({ project, className }: { project: Project; className?: string }) {
-  const shot = project.media[project.cover ?? 0];
+  const media = project.media[project.cover ?? 0];
+  const shot = media?.type === "image" ? media : project.art;
   const metric = project.metrics?.[0];
   return (
     <div
       style={tint(project)}
       className={cn("tinted relative overflow-hidden", className)}
     >
-      {shot?.type === "image" ? (
+      {shot ? (
         <div className="absolute inset-x-[7%] top-[13%] transition-transform duration-700 ease-out-expo group-hover:-translate-y-2.5 group-hover:scale-[1.015]">
           <ShotFrame slug={project.slug}>
             {/* eslint-disable-next-line @next/next/no-img-element -- Cloudinary resizes it */}
@@ -56,6 +58,9 @@ export function ProjectShot({ project, className }: { project: Project; classNam
               className="aspect-[2/1] w-full object-cover object-top"
             />
           </ShotFrame>
+          {shot === project.art ? (
+            <span className="absolute end-2.5 top-8.5 rounded-full bg-black/70 px-2.5 py-0.5 text-xs font-medium text-white">{t.projects.illustration}</span>
+          ) : null}
         </div>
       ) : metric ? (
         <div className="absolute inset-0 flex flex-col justify-center px-[9%]">

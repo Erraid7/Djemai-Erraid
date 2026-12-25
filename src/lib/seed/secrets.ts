@@ -26,11 +26,11 @@ export const coffee = {
 export const secret = {
   message: "You found the last one. Here's what isn't on the CV.",
   thingsNotOnMyCv: [
-    "I rewrote ESI Flow's permission layer three times before it was right. The first two worked — they just weren't something anyone else could safely extend.",
+    "I rewrote ESI Flow's permission layer more than once before it was right. The earlier versions worked — they just weren't something anyone else could safely extend.",
     "Running CSE (1,000+ members, 10 departments) taught me more about shipping than any single project did. Most engineering problems turn out to be coordination problems wearing a costume.",
     "I build things I'll actually have to maintain. That's why this portfolio has real route handlers instead of a hardcoded JSON blob — it was the honest version of the idea.",
     "My favourite part of a project is the second pass, once it works and you finally get to make it good.",
   ],
-  openTo: "Freelance projects that need to keep working after the demo.",
+  openTo: "Freelance projects that people will depend on every day.",
   nextStep: "POST /api/contact — it actually sends me an email.",
 };

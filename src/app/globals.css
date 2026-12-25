@@ -208,6 +208,9 @@
 
 /* A highlighter stroke that draws itself under a phrase. */
 .marker {
+  /* Underlines every line, when the words don't fit on one. */
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
   background: linear-gradient(var(--marker), var(--marker)) no-repeat 0 82% / 100% 0.34em;
   animation: marker-draw 900ms 350ms var(--ease-out-expo) backwards;
 }

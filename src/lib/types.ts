@@ -57,6 +57,10 @@ export type Project = {
   metrics?: ProjectMetric[];
   stack: string[];
   media: MediaItem[];
+  /** Shown under the screenshots, when people should know something about them. */
+  mediaNote?: string;
+  /** A drawing for the card of a project that has no screenshots. */
+  art?: { src: string; alt: string };
   links: {
     live: ProjectLink;
     github: ProjectLink;

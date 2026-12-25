@@ -545,12 +545,70 @@ test("the web fonts are applied", async ({ page }) => {
   expect(await family(".mono")).toMatch(/^"?JetBrains Mono/);
 });
 
+test.describe("while the page loads", () => {
+  /** Holds back the photos that match until told otherwise. */
+  const hold = async (page: Page, files: RegExp) => {
+    let release = () => {};
+    const released = new Promise<void>((resolve) => (release = resolve));
+    await page.route(files, async (route) => {
+      await released;
+      await route.continue();
+    });
+    return release;
+  };
+  const portrait = (page: Page) => page.getByRole("main").locator("[data-photo]").first();
+
+  test("a loading screen counts fonts and photos, then opens", async ({ page }) => {
+    const release = await hold(page, /\.woff2|portrait/);
+    await page.goto("/", { waitUntil: "commit" });
+    const screen = page.locator("#loading-screen");
+    await expect(screen).toBeVisible();
+    await expect(screen).toContainText("fonts 0/3");
+    release();
+    await expect(screen).toContainText("200 OK");
+    await expect(screen).toContainText("fonts 3/3");
+    await expect(screen).toBeHidden();
+    await expect(portrait(page).locator(".photo-wait")).toBeHidden();
+  });
+
+  test("it opens without a photo that takes too long, which then loads in its place", async ({ page }) => {
+    const release = await hold(page, /portrait/);
+    await page.goto("/", { waitUntil: "commit" });
+    const screen = page.locator("#loading-screen");
+    await expect(screen).toContainText("206 Partial", { timeout: 8_000 });
+    await expect(screen).toBeHidden();
+    await expect(portrait(page)).toContainText("GET /portrait");
+    await expect(portrait(page).getByText("loading")).toBeVisible();
+    release();
+    await expect(portrait(page)).toHaveAttribute("data-photo", "arrived");
+    await expect(portrait(page).locator(".photo-wait")).toBeHidden();
+  });
+
+  test("a click opens it at once", async ({ page }) => {
+    const release = await hold(page, /portrait/);
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    const screen = page.locator("#loading-screen");
+    await screen.click();
+    await expect(screen).toBeHidden({ timeout: 2_000 });
+    release();
+  });
+
+  test("a photo that fails leaves its description in place of the star", async ({ page }) => {
+    await page.route(/khatma-.*webp/, (route) => route.abort());
+    await page.goto("/projects/khatma");
+    await expect(portrait(page)).toHaveAttribute("data-photo", "ready");
+    await expect(portrait(page).locator(".photo-wait")).toBeHidden();
+  });
+});
+
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
   test("the home page has real content and project links", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByText("DJEMAI Mohamed Erraid").first()).toBeVisible();
+    await expect(page.locator("#loading-screen")).toBeHidden();
+    await expect(page.locator(".photo-wait").first()).toBeHidden();
     await expect(page.getByRole("main").getByRole("link", { name: /Khatma/ })).toHaveAttribute("href", "/projects/khatma");
   });
 
@@ -576,4 +634,16 @@ test("robots.txt and every page's social image are served", async ({ request }) 
     expect(image.headers()["content-type"], path).toBe("image/png");
     expect((await image.body()).length, path).toBeGreaterThan(5_000);
   }
+});
+
+test("browsers keep the photos between visits, but not the pages", async ({ request }) => {
+  const cache = async (path: string) => {
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(200);
+    return response.headers()["cache-control"];
+  };
+  for (const photo of ["/avatar.jpg", "/portrait.webp", "/smile.webp", "/screenshots/khatma-home.webp"]) {
+    expect(await cache(photo), photo).toContain("max-age=604800, stale-while-revalidate");
+  }
+  for (const page of ["/", "/projects/khatma"]) expect(await cache(page), page).not.toContain("max-age=604800");
 });

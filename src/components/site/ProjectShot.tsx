@@ -3,6 +3,7 @@ import { t } from "@/lib/i18n";
 import { optimizedMedia } from "@/lib/media";
 import type { Project } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { Photo } from "./Photo";
 
 /**
  * A screenshot in a small window. Cards and project pages share a transition
@@ -47,19 +48,21 @@ export function ProjectShot({ project, className }: { project: Project; classNam
       {shot ? (
         <div className="absolute inset-x-[7%] top-[13%] transition-transform duration-700 ease-out-expo group-hover:-translate-y-2.5 group-hover:scale-[1.015]">
           <ShotFrame slug={project.slug}>
-            {/* eslint-disable-next-line @next/next/no-img-element -- Cloudinary resizes it */}
-            <img
+            <Photo
+              name={project.slug}
               src={optimizedMedia(shot.src, 1100)}
               alt={shot.alt}
               width={1100}
               height={540}
               loading="lazy"
               decoding="async"
-              className="aspect-[2/1] w-full object-cover object-top"
+              // The card cuts the bottom off, where the request would be.
+              className="photo-top aspect-[2/1] w-full"
+              imageClassName="size-full object-cover object-top"
             />
           </ShotFrame>
           {shot === project.art ? (
-            <span className="absolute end-2.5 top-8.5 rounded-full bg-black/70 px-2.5 py-0.5 text-xs font-medium text-white">{t.projects.illustration}</span>
+            <span className="photo-tag absolute end-2.5 top-8.5 rounded-full bg-black/70 px-2.5 py-0.5 text-xs font-medium text-white">{t.projects.illustration}</span>
           ) : null}
         </div>
       ) : metric ? (

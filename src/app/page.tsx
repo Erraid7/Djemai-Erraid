@@ -7,6 +7,7 @@ import { Playground } from "@/components/client/Playground";
 import { Figure } from "@/components/site/CountUp";
 import { Numbers } from "@/components/site/Numbers";
 import { Page } from "@/components/site/PageTransition";
+import { Photo } from "@/components/site/Photo";
 import { ProjectCard } from "@/components/site/ProjectCard";
 import { TechIcon } from "@/components/site/TechIcon";
 import { Tiles } from "@/components/site/Tiles";
@@ -83,15 +84,16 @@ export default function HomePage() {
           style={{ "--i": 3 } as React.CSSProperties}
         >
           <div className="flex gap-5 p-5 @3xl:block @3xl:p-0">
-            {/* eslint-disable-next-line @next/next/no-img-element -- already compressed */}
-            <img
+            <Photo
+              name="portrait"
               src={profile.photoUrl}
               // Otherwise every page that links here downloads it in advance.
               fetchPriority="low"
               alt={profile.name}
               width={480}
               height={480}
-              className="size-24 shrink-0 rounded-lg object-cover object-[50%_30%] @lg:size-36 @3xl:aspect-square @3xl:h-auto @3xl:w-full @3xl:rounded-none"
+              className="size-24 shrink-0 rounded-lg @lg:size-36 @3xl:aspect-square @3xl:h-auto @3xl:w-full @3xl:rounded-none"
+              imageClassName="size-full object-cover object-[50%_30%]"
             />
             <dl dir="ltr" className="mono min-w-0 space-y-1.5 text-[13px] leading-snug @3xl:border-t @3xl:border-border @3xl:p-5">
               {FACTS.map(([key, value]) => (

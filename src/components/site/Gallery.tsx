@@ -7,6 +7,7 @@ import { t } from "@/lib/i18n";
 import { optimizedMedia } from "@/lib/media";
 import type { Project } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { Photo } from "./Photo";
 import { ShotFrame, tint } from "./ProjectShot";
 
 /** A project's screenshots: one large, the rest as thumbnails, any of them full screen. */
@@ -39,15 +40,15 @@ export function Gallery({ project }: { project: Project }) {
             aria-label={t.projects.enlarge}
             className="group relative block w-full cursor-zoom-in -outline-offset-4"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element -- Cloudinary resizes it */}
-            <img
+            <Photo
               key={current.src}
+              name={project.slug}
               src={optimizedMedia(current.type === "image" ? current.src : current.poster ?? "", 1600)}
               alt={current.alt}
               width={1600}
               height={775}
               fetchPriority="high"
-              className="h-auto w-full bg-surface-2"
+              imageClassName="h-auto w-full"
             />
             <span className="absolute end-3 bottom-3 grid size-10 place-items-center rounded-md bg-black/65 text-white opacity-0 transition-opacity group-hover:opacity-100 max-md:opacity-100">
               <Maximize2 className="size-4.5" />
@@ -72,14 +73,14 @@ export function Gallery({ project }: { project: Project }) {
                   i === index ? "border-primary" : "border-border opacity-75 hover:border-border-strong hover:opacity-100",
                 )}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element -- Cloudinary resizes it */}
-                <img
+                <Photo
                   src={optimizedMedia(item.type === "image" ? item.src : item.poster ?? "", 280)}
                   alt=""
                   width={128}
                   height={68}
                   loading="lazy"
-                  className="h-17 w-32 object-cover object-top"
+                  className="h-17 w-32"
+                  imageClassName="size-full object-cover object-top"
                 />
               </button>
             </li>

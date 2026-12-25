@@ -32,27 +32,77 @@ export type ProjectStatusKind =
 export type ProjectStatus = { kind: ProjectStatusKind; label: string };
 
 /** A headline number shown large on the project page. Keep every one sourced. */
-export type ProjectMetric = { value: string; label: string };
+export type ProjectMetric = {
+  value: string;
+  label: string;
+  /** The same thing for people who don't know the technical term. */
+  plain?: string;
+};
 
 export type Project = {
   id: number;
   slug: string;
   name: string;
+  /** For tight spots like tabs, when the full name would be cut off. */
+  shortName?: string;
   role: string;
-  pinned: boolean;
   status: ProjectStatus;
+  /** One short line for people who don't write code. */
+  tagline: string;
+  /** Backdrop colour for this project's screenshots, taken from its own UI. */
+  tint: string;
+  /** Index into `media` of the screenshot used on cards. Defaults to 0. */
+  cover?: number;
   summary: string;
   metrics?: ProjectMetric[];
-  bullets: string[];
   stack: string[];
   media: MediaItem[];
+  /** Shown under the pictures, when people should know something about them. */
+  mediaNote?: string;
+  /** A drawing for a project that has no screenshots. Its card labels it as one. */
+  art?: { src: string; alt: string };
   links: {
     live: ProjectLink;
     github: ProjectLink;
     demoVideo: ProjectLink;
     extra?: ExtraProjectLink[];
   };
-  docsMarkdown: string;
+};
+
+/** One box of a system map. `tech` is what it's made with, when that helps. */
+export type SystemPart = { id: string; name: string; tech?: string; text: string };
+
+export type SystemMap = {
+  /** From people at the top to data at the bottom. */
+  layers: { label: string; parts: SystemPart[] }[];
+  /** One real situation, step by step. `at` is the id of a part. */
+  journey: { title: string; steps: { at: string; text: string }[] };
+};
+
+/** A logged run of Refactoring Swarm's agents. */
+export type AgentRun = {
+  steps: {
+    agent: "auditor" | "fixer" | "judge";
+    title: string;
+    text: string;
+    /** Code quality out of 10 once this step is done. */
+    score: number;
+    code: string;
+  }[];
+};
+
+export type CaseStudy = {
+  problem: string;
+  solution: string;
+  map?: SystemMap;
+  run?: AgentRun;
+  /** Opens with a small version to try, when there are no screenshots to show. */
+  demo?: "tours";
+  /** One choice that shaped the project, and what it cost. */
+  decision: { title: string; choice: string; cost?: string };
+  results: string[];
+  /** The technical side, for people who want it. */
+  details: string[];
 };
 
 export type ApiEnvelope<T> = {

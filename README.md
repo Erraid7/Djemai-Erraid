@@ -1,111 +1,84 @@
-# DJEMAI Mohamed Erraid — Portfolio (API-client concept)
+# DJEMAI Mohamed Erraid: Portfolio
 
-A full-stack developer portfolio styled as a real API client: pick a request
-from the sidebar (or edit the URL bar yourself), hit **Send**, and the
-response renders as a polished component -- not a JSON dump -- by default.
+A portfolio built as an API client. Requests are listed on the left, the answer
+opens as a page in the middle, and a panel you can open explains what just
+happened, in plain words first.
 
-This version's visual design was authored in Lovable and ported here to
-**Next.js (App Router)** + **TypeScript** while preserving the design 1:1.
-Originally built on TanStack Start; the UI layer (shadcn/ui, Tailwind v4,
-all components) carried over unchanged, only the routing/server layer changed.
+**Live:** [djemai-erraid.vercel.app](https://djemai-erraid.vercel.app)
 
-## Status: MVP with mock data, real routes
+## Highlights
 
-Every `/api/*` route is a genuine Next.js Route Handler -- the network tab
-shows real requests -- but each one currently reads from a static in-memory
-data module (`src/lib/seed/`) instead of a database. Every mock data source
-is marked `// MOCK:` in the route handler with a note on what the real query
-would look like. Swapping to a real backend later means changing the inside
-of these route handlers only; no frontend component needs to change.
+- **Real requests:** every page, and every section of the home page, is the answer to a request you can see, edit and send again.
+- **Case studies:** each project explains the problem, the solution, one hard decision and the result. The main ones have a map of the system, with a real request you can follow through it.
+- **Playground:** a small working app with its screen, its request and its data side by side. The server refuses what a role isn't allowed to do.
+- **Trip assistant:** a rule-based remake of the AI Tour Assistant, with made-up trips. It understands English, French, Arabic and some Darija, and never suggests a trip that isn't on its list.
+- **Page or JSON:** switch any answer between the two. Search everything with `Ctrl/⌘ + K`.
+- **Hidden routes:** four addresses aren't linked anywhere.
+- **Evidence-backed skills:** the project count beside a skill is computed from the projects' actual stacks.
+- **Dark and light themes:** follow the system until you choose one.
+- **Built for everyone:** content works without JavaScript, animations respect reduced motion, and every page is checked for accessibility in both themes.
 
-## Getting started
+## Stack
+
+- **App:** Next.js 16 (App Router), React 19, TypeScript
+- **UI:** Tailwind CSS 4, Radix UI, cmdk, Lucide icons
+- **Email:** Resend, for the contact form
+- **Media:** Cloudinary
+- **Tests:** Vitest and Playwright, run by GitHub Actions
+- **Hosting:** Vercel
+
+## Run it locally
+
+Requires Node.js 22 or newer.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open http://localhost:3000.
+Then open <http://localhost:3000>.
 
-## What changed in the Next.js port
+The contact form needs three variables. Copy `.env.example` to `.env.local` and
+fill them in. Everything else works without them.
 
-- TanStack Start's file-based `src/routes/api/*.ts` (`createFileRoute(...).server.handlers`)
-  → Next Route Handlers at `src/app/api/*/route.ts` (`export async function GET/POST`).
-  Logic and response shapes are byte-identical to the original.
-- `src/routes/index.tsx` → `src/app/page.tsx`. Same component logic (the
-  `useApiClient` hook, tab state, modal state, all handlers) -- just dropped
-  the `createFileRoute` wrapper and added `"use client"`.
-- `src/routes/__root.tsx` → `src/app/layout.tsx` (fonts + metadata) plus
-  `src/app/not-found.tsx` and `src/app/error.tsx` (Next's dedicated
-  conventions instead of TanStack's `notFoundComponent`/`errorComponent`).
-- Google Fonts link tags → `next/font/google` for Inter + JetBrains Mono
-  (same families, same weights).
-- Removed `@tanstack/*`, Vite, and Nitro entirely; removed `@tanstack/react-query`
-  too (it was wired up in the root route but never actually used anywhere
-  in the app -- confirmed by search before removing, no functionality lost).
-- Everything else -- all `components/ui/*` (shadcn), all `components/client/*`
-  (Sidebar, RequestBar, TabBar, ResponsePanel, ProjectPreview,
-  ProjectListPreview, MediaGallery, LinkButtons, ExpandedPreviewModal,
-  TestsStrip, badges), `hooks/useApiClient.ts`, and all `lib/` data --
-  copied over unchanged.
+## Scripts
 
-## What's new since the Lovable version (this session's additions)
+- `npm run dev`: development server
+- `npm run build`: production build, including the type check
+- `npm run lint`: ESLint
+- `npm test`: unit tests for the API routes and content
+- `npm run test:e2e`: browser tests against a production build (uses your installed Chrome)
 
-- **Profile photo**: `profile.photoUrl` (a plain URL string) renders via a
-  shadcn `Avatar` in the profile card, with initials as a fallback. It's a
-  placeholder URL right now -- drop in your real Cloudinary URL in
-  `src/lib/seed/profile.ts` and nothing else needs to change, since the
-  frontend only ever needed a URL string here.
-- **Sidebar icons**: every collection item in `src/lib/collections.ts` now
-  carries a `lucide-react` icon (Profile/Projects/Skills/Experience/Contact/
-  the locked login item), rendered next to the method badge in `Sidebar.tsx`.
-- **Login form fields**: the `auth/login` Body tab now has real email and
-  password inputs (previously just a bare "poke" button with no fields).
-  The note is kept, reworded to: *"Spoiler: I won't authenticate you anyway
-  -- this route is real, but no combination of these fields gets you in."*
-  Submitted values are sent in the POST body (the mock route still ignores
-  them) -- this is deliberately structured so that wiring up **real** admin
-  authentication later (giving you, the only admin, access to routes that
-  manage live content) is a clean addition to this same form and endpoint,
-  not a rewrite. Not implemented in this pass, by design.
-- **Mobile sidebar drawer**: the original design had no mobile treatment at
-  all for the sidebar (it was simply `hidden` below the `md` breakpoint,
-  with nothing replacing it). Added a small mobile header with a hamburger
-  button that opens the sidebar in a shadcn `Sheet` drawer -- reuses
-  components that already existed in the codebase but weren't wired up
-  anywhere.
+The tests never send real email.
 
-## The core mechanic: pinned vs. hidden projects
+## Where things live
 
-`GET /api/projects` always returns **all 8** projects (pinned and hidden
-alike) -- but `src/lib/collections.ts` (the sidebar) only lists the 7 pinned
-ones individually. Editing the URL bar to `/api/projects/7` reveals a
-project that was never in the sidebar.
+- `src/app/`: the pages, with the endpoints in `src/app/api/`
+- `src/components/client/`: the three panes, search and the playground, starting from `Workspace.tsx`
+- `src/components/site/`: everything else on the pages
+- `src/lib/routes.ts`: which request belongs to which page
+- `src/lib/playground.ts`: the playground's rules
+- `src/lib/tours.ts`: the trip assistant's rules
+- `src/lib/discovery.ts`: the hidden-route game
+- `src/app/globals.css`: colours for both themes, and the animations
 
 ## Editing content
 
-- **Profile / bio / socials / photo**: `src/lib/seed/profile.ts`
-- **Projects**: `src/lib/seed/projects.ts` -- see `src/lib/types.ts` for the
-  full shape (media, link availability + reasons, docs markdown)
-- **Skills**: `src/lib/seed/skills.ts`
-- **Experience / leadership**: `src/lib/seed/experience.ts`
-- **Sidebar structure + icons**: `src/lib/collections.ts`
+- **Profile and bio:** `src/lib/seed/profile.ts`
+- **Projects:** the facts in `src/lib/seed/projects.ts`, the stories in `src/lib/seed/caseStudies.ts`, both typed by `src/lib/types.ts`
+- **Skills:** `src/lib/seed/skills.ts`
+- **Experience:** `src/lib/seed/experience.ts`
+- **Services:** `src/lib/seed/services.ts`
 
-## Verified working (smoke-tested before packaging)
+- **Buttons, headings and other interface text:** `src/lib/i18n/en.ts`
 
-- `tsc --noEmit` and `eslint` both pass with zero errors/warnings
-- `next build` completes successfully, all 7 API routes compile
-- `GET /api/projects` → 200, all 7 projects present, tests array confirms it
-- `GET /api/projects/6` → 200, the hidden "Confidential Client Project" (not
-  in the sidebar) is reachable by id
-- `GET /api/projects/99` → 404 with a clean error body
-- `POST /api/auth/login` → 401, 401, 401, then 429 on the 4th rapid attempt
-- Homepage → 200
+Every project gets its own page. It needs a one-line `tagline`, a `tint` colour,
+a story, and either a screenshot or a headline number for its card.
 
-## Deploying
+## Adding a language
 
-Standard Next.js app -- deploys to Vercel with zero config:
+1. Copy `src/lib/i18n/en.ts` and translate it.
+2. Translate the content in `src/lib/seed/`.
+3. Choose the language and its direction in `src/lib/i18n/index.ts`.
 
-```bash
-npx vercel
-```
+The layout already mirrors itself for right-to-left languages.

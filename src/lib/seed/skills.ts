@@ -40,7 +40,7 @@ export const skillCategories: SkillCategory[] = [
   {
     id: "frontend",
     label: "Frontend",
-    blurb: "Where most of my shipped work lives.",
+    blurb: "Responsive, accessible interfaces, in one language or several.",
     items: [
       { name: "Next.js", level: "core" },
       { name: "React", level: "core", aliases: ["Next.js"] },
@@ -55,7 +55,7 @@ export const skillCategories: SkillCategory[] = [
   {
     id: "backend",
     label: "Backend",
-    blurb: "APIs I designed, secured, and deployed myself.",
+    blurb: "Secure, tested APIs, from data model to deployment.",
     items: [
       // Express and Fastify both run on Node, so their projects count here too.
       { name: "Node.js", level: "core", aliases: ["Node", "Express", "Express.js", "Fastify"] },
@@ -65,6 +65,7 @@ export const skillCategories: SkillCategory[] = [
       { name: "Fastify", level: "strong" },
       { name: "Django", level: "strong" },
       { name: "Django REST Framework", level: "strong", aliases: ["DRF"] },
+      { name: "PHP", level: "working" },
       { name: "BullMQ", level: "working" },
       { name: "Zod", level: "working" },
       { name: "OAuth", level: "working" },
@@ -73,7 +74,7 @@ export const skillCategories: SkillCategory[] = [
   {
     id: "database",
     label: "Database",
-    blurb: "Schemas designed from scratch, not scaffolded.",
+    blurb: "Schemas designed around the rules of the business.",
     items: [
       { name: "PostgreSQL", level: "core", aliases: ["Postgres"] },
       { name: "Prisma ORM", level: "core", aliases: ["Prisma"] },
@@ -82,6 +83,7 @@ export const skillCategories: SkillCategory[] = [
       { name: "Redis", level: "strong" },
       { name: "MongoDB", level: "strong", aliases: ["Mongo"] },
       { name: "Mongoose", level: "strong" },
+      { name: "MySQL", level: "working" },
       { name: "pgvector", level: "working" },
       { name: "Firebase", level: "working" },
     ],
@@ -89,7 +91,7 @@ export const skillCategories: SkillCategory[] = [
   {
     id: "ai",
     label: "AI & Agents",
-    blurb: "Grounded assistants and agent pipelines — and still learning.",
+    blurb: "Assistants grounded in real data, and agents that check their own work.",
     items: [
       { name: "Python", level: "strong" },
       { name: "LLM APIs", level: "strong" },
@@ -102,7 +104,7 @@ export const skillCategories: SkillCategory[] = [
   {
     id: "languages",
     label: "Languages & Fundamentals",
-    blurb: "The CS grounding underneath the frameworks.",
+    blurb: "Object-oriented design, beyond the web.",
     items: [
       { name: "Java", level: "strong" },
       { name: "JavaFX", level: "working" },
@@ -111,7 +113,7 @@ export const skillCategories: SkillCategory[] = [
   {
     id: "devops",
     label: "Testing & DevOps",
-    blurb: "Getting it verified, then getting it live.",
+    blurb: "Tested before release, then deployed and backed up.",
     items: [
       { name: "Git", level: "core" },
       { name: "GitHub", level: "core" },
@@ -120,13 +122,15 @@ export const skillCategories: SkillCategory[] = [
       { name: "Integration testing", level: "strong" },
       { name: "Docker", level: "strong" },
       { name: "Render", level: "strong" },
-      { name: "Cloudflare R2", level: "working", aliases: ["R2"] },
+      { name: "Linux servers", level: "working", aliases: ["Linux VPS"] },
+      { name: "Caddy", level: "working" },
+      { name: "S3 storage", level: "working", aliases: ["Garage (S3)", "Cloudflare R2"] },
     ],
   },
   {
     id: "design",
     label: "Design & UI",
-    blurb: "Enough design sense to build the thing, not just wire it.",
+    blurb: "Interfaces that are clear, consistent and accessible.",
     items: [
       { name: "Figma", level: "strong" },
       { name: "Design systems", level: "strong" },
@@ -144,4 +148,21 @@ export function matchesTech(skill: Skill, tech: string): boolean {
   const t = tech.trim().toLowerCase();
   if (skill.name.toLowerCase() === t) return true;
   return (skill.aliases ?? []).some((a) => a.toLowerCase() === t);
+}
+
+/**
+ * Does a project's stack satisfy a `?stack=` query?
+ *
+ * A known skill name uses the same matcher as the counts on the Skills page,
+ * so a badge saying "4 projects" always opens exactly those 4. Anything else
+ * is treated as free text: "express" still finds "Express.js".
+ */
+export function stackMatches(stack: string[], query: string): boolean {
+  const q = query.trim().toLowerCase();
+  const skill = skillCategories
+    .flatMap((c) => c.items)
+    .find((s) => s.name.toLowerCase() === q);
+  return stack.some((tech) =>
+    skill ? matchesTech(skill, tech) : tech.toLowerCase().includes(q),
+  );
 }

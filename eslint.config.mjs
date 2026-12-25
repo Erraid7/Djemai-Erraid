@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Playwright output, created and deleted while tests run.
+    "test-results/**",
+    "playwright-report/**",
     // Vendor-generated shadcn/ui components -- not hand-edited, excluded from
     // the stricter project-specific hook-purity rules below.
     "src/components/ui/**",

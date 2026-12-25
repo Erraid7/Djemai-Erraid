@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { skillCategories, matchesTech } from "@/lib/seed/skills";
-import { projects } from "@/lib/seed/projects";
+import { skillCategories } from "@/lib/seed/skills";
+import { projectsUsing } from "@/lib/skillEvidence";
 
 export async function GET() {
   // MOCK: derived in-process from the seed modules. A real backend would do
@@ -11,9 +11,7 @@ export async function GET() {
     label: cat.label,
     blurb: cat.blurb,
     items: cat.items.map((skill) => {
-      const evidence = projects.filter((p) =>
-        p.stack.some((tech) => matchesTech(skill, tech)),
-      );
+      const evidence = projectsUsing(skill);
       return {
         name: skill.name,
         level: skill.level,

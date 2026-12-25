@@ -1,25 +1,32 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-import { CustomCursor } from "@/components/client/CustomCursor";
-import { PreloadResources } from "@/components/client/PreloadResources";
+import { ClientProvider } from "@/components/client/ClientProvider";
+import { Workspace } from "@/components/client/Workspace";
+import { locale } from "@/lib/i18n";
+import { profile } from "@/lib/seed/profile";
+import { projects } from "@/lib/seed/projects";
+import { PAGES, pageForRequest } from "@/lib/routes";
+import { PANEL_KEY, SITE_URL, THEME_KEY } from "@/lib/site";
+
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
+  subsets: ["latin"],
+});
 
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
 });
 
 const jetbrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
 });
 
-const SITE_URL = "https://djemai-erraid.vercel.app/";
 const NAME = "DJEMAI Mohamed Erraid";
 const DESCRIPTION =
-  "DJEMAI Mohamed Erraid -- freelance full-stack web developer and 4th-year Software Engineering (SIL) student at ESI Algiers. Portfolio built as a real API client: browse projects like ESI Flow, Khatma, and PharmaFlow.";
+  "Freelance full-stack developer in Algiers. DJEMAI Mohamed Erraid designs, builds and deploys complete web applications: see HamsyNet, PharmaFlow, Khatma and more.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -40,9 +47,6 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: NAME, url: SITE_URL }],
   creator: NAME,
-  alternates: {
-    canonical: SITE_URL,
-  },
   robots: {
     index: true,
     follow: true,
@@ -60,14 +64,13 @@ export const metadata: Metadata = {
     title: `${NAME} — Full-Stack Developer`,
     description: DESCRIPTION,
   },
-  icons: {
-    icon: "/favicon.ico"
-  },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#25282f",
-  colorScheme: "dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f9f7f4" },
+    { media: "(prefers-color-scheme: dark)", color: "#101312" },
+  ],
 };
 
 const personJsonLd = {
@@ -76,8 +79,7 @@ const personJsonLd = {
   name: "DJEMAI Mohamed Erraid",
   jobTitle: "Full-Stack Developer",
   url: SITE_URL,
-  image:
-    "https://res.cloudinary.com/umxjpowx/image/upload/v1785082721/AAFuWkQu2jM_1724670310462_jnsj7m.jpg",
+  image: `${SITE_URL}${profile.avatarUrl}`,
   sameAs: [
     "https://github.com/Erraid7",
     "https://www.linkedin.com/in/djemai-mohamed-erraid-3835862b8/",
@@ -88,19 +90,44 @@ const personJsonLd = {
   },
 };
 
+/** Old "#GET:/api/projects/2" links and where they live now. */
+const OLD_LINKS = Object.fromEntries(
+  [
+    ...PAGES.map((p) => p.request),
+    ...projects.map((p) => ({ method: "GET", url: `/api/projects/${p.id}` }) as const),
+  ].map((request) => [`#${request.method}:${request.url}`, pageForRequest(request)]),
+);
+
+/**
+ * Runs before first paint, so the wrong theme, a panel left open, or the home
+ * page on the way to an old link never flash by.
+ */
+const PRE_PAINT = `try{var s=localStorage.getItem("${THEME_KEY}");if(s?s==="dark":matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.classList.add("dark");if(localStorage.getItem("${PANEL_KEY}")==="open")document.documentElement.classList.add("panel-open")}catch(e){}
+if(location.pathname==="/"&&location.hash){var p=${JSON.stringify(OLD_LINKS)}[location.hash];if(p&&p!=="/")location.replace(p)}`;
+
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className="dark">
-      <body className={`${inter.variable} ${jetbrainsMono.variable} antialiased`}>
+    // The font variables have to sit on <html>: Tailwind's theme resolves
+    // --font-* at :root, where variables set on <body> don't exist.
+    // suppressHydrationWarning: PRE_PAINT adds classes before React loads.
+    <html
+      suppressHydrationWarning
+      data-scroll-behavior="smooth"
+      lang={locale.lang}
+      dir={locale.dir}
+      className={`${bricolage.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+    >
+      <body>
+        <script dangerouslySetInnerHTML={{ __html: PRE_PAINT }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
         />
-        <PreloadResources />
-        <CustomCursor />
-        {children}
+        <ClientProvider>
+          <Workspace>{children}</Workspace>
+        </ClientProvider>
       </body>
     </html>
   );

@@ -2,8 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  DISCOVERABLE,
-  TOTAL_DISCOVERABLE,
+  HIDDEN_ROUTES,
   type DiscoverableEndpoint,
   keyOf,
   match,
@@ -14,10 +13,9 @@ import {
 export type DiscoveryState = {
   /** Persisted keys, e.g. "GET /api/coffee". */
   discovered: Set<string>;
+  /** How many hidden routes have been found. */
   count: number;
   total: number;
-  secretsFound: DiscoverableEndpoint[];
-  allFound: boolean;
   /** Most recent secret found, awaiting its celebration toast. */
   celebration: DiscoverableEndpoint | null;
   dismissCelebration: () => void;
@@ -65,16 +63,12 @@ export function useDiscovery(): DiscoveryState {
 
   const dismissCelebration = useCallback(() => setCelebration(null), []);
 
-  const secretsFound = DISCOVERABLE.filter(
-    (e) => e.secret && discovered.has(keyOf(e.method, e.url)),
-  );
+  const count = HIDDEN_ROUTES.filter((e) => discovered.has(keyOf(e.method, e.url))).length;
 
   return {
     discovered,
-    count: discovered.size,
-    total: TOTAL_DISCOVERABLE,
-    secretsFound,
-    allFound: discovered.size >= TOTAL_DISCOVERABLE,
+    count,
+    total: HIDDEN_ROUTES.length,
     celebration,
     dismissCelebration,
     record,

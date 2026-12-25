@@ -1,21 +1,21 @@
+import type { HttpMethod } from "@/lib/routes";
+
 /**
  * The endpoint-discovery mechanic.
  *
- * The site already had a hidden-in-plain-sight trick (`/api/projects/7` is
- * reachable but never listed in the sidebar). This turns that one-off into an
- * actual loop: every endpoint below is discoverable, a few are only reachable
- * by editing the URL bar or guessing, and progress persists per browser.
+ * Every endpoint below is discoverable, a few only by editing the request bar
+ * or guessing, and progress persists per browser.
  *
  * Progress lives in localStorage only -- nothing is sent anywhere, and losing
  * it costs the visitor nothing but the counter.
  */
 
 export type DiscoverableEndpoint = {
-  method: "GET" | "POST";
+  method: HttpMethod;
   url: string;
-  /** Shown in the sidebar once found. */
+  /** What it is, in a few words. */
   label: string;
-  /** Secret endpoints are absent from the sidebar until discovered. */
+  /** Secret endpoints are shown as "Not found yet" until discovered. */
   secret?: boolean;
 };
 
@@ -26,23 +26,18 @@ export const DISCOVERABLE: DiscoverableEndpoint[] = [
   { method: "GET", url: "/api/experience", label: "Experience" },
   { method: "GET", url: "/api/services", label: "Services" },
   { method: "GET", url: "/api/projects", label: "All projects" },
+  { method: "GET", url: "/api/playground/products", label: "Playground" },
   { method: "POST", url: "/api/contact", label: "Contact" },
   { method: "POST", url: "/api/auth/login", label: "Login" },
 
-  // Not in the sidebar. Reachable only by editing the URL bar or guessing.
-  {
-    method: "GET",
-    url: "/api/projects/7",
-    label: "The unlisted project",
-    secret: true,
-  },
+  // Not linked anywhere. Reachable only by typing them in the request bar.
   { method: "GET", url: "/api/whoami", label: "whoami", secret: true },
+  { method: "GET", url: "/api/bugs", label: "bugs", secret: true },
   { method: "GET", url: "/api/coffee", label: "coffee", secret: true },
   { method: "GET", url: "/api/secret", label: "secret", secret: true },
 ];
 
-export const TOTAL_DISCOVERABLE = DISCOVERABLE.length;
-export const SECRET_COUNT = DISCOVERABLE.filter((e) => e.secret).length;
+export const HIDDEN_ROUTES = DISCOVERABLE.filter((e) => e.secret);
 
 export const STORAGE_KEY = "erraid.discovered.v1";
 

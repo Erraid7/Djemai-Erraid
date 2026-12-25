@@ -1,6 +1,5 @@
 /**
- * Feeds pointer position into the `.spotlight` / `.spotlight-layer` pair in
- * globals.css.
+ * Feeds the pointer position to an element with the `glow` class (globals.css).
  *
  * Writes two custom properties straight onto the element. Deliberately not
  * React state: this fires on every pointermove, and re-rendering a card list

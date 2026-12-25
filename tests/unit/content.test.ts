@@ -1,7 +1,8 @@
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { GET as getProjects } from "@/app/api/projects/route";
 import { GET as getSkills } from "@/app/api/skills/route";
-import { collections } from "@/lib/collections";
+import { caseStudies } from "@/lib/seed/caseStudies";
 import { projects } from "@/lib/seed/projects";
 import { services } from "@/lib/seed/services";
 import type { Project } from "@/lib/types";
@@ -28,13 +29,42 @@ describe("projects", () => {
     }
   });
 
-  it("are in the sidebar exactly when pinned", () => {
-    const listed = collections
-      .flatMap((c) => c.items)
-      .flatMap((i) => i.url.match(/^\/api\/projects\/(\d+)$/)?.[1] ?? [])
-      .map(Number);
-    const pinned = projects.filter((p) => p.pinned).map((p) => p.id);
-    expect(listed.sort()).toEqual(pinned.sort());
+  it("have a card to show: a screenshot or a headline number", () => {
+    for (const p of projects) {
+      expect(p.media[p.cover ?? 0] ?? p.metrics?.[0], p.name).toBeTruthy();
+    }
+  });
+
+  it("only point at local screenshots that exist", () => {
+    const local = projects.flatMap((p) => p.media).filter((m) => m.src.startsWith("/"));
+    expect(local.length).toBeGreaterThan(0);
+    for (const { src } of local) expect(existsSync(`public${src}`), src).toBe(true);
+  });
+
+  it("each have a story, and no story is left without a project", () => {
+    expect(Object.keys(caseStudies).sort()).toEqual(projects.map((p) => p.slug).sort());
+  });
+
+  it("have maps whose journeys only visit parts that exist", () => {
+    for (const [slug, { map }] of Object.entries(caseStudies)) {
+      if (!map) continue;
+      const parts = map.layers.flatMap((l) => l.parts.map((p) => p.id));
+      expect(new Set(parts).size, slug).toBe(parts.length);
+      for (const step of map.journey.steps) expect(parts, slug).toContain(step.at);
+    }
+  });
+
+  it("show something on their page: screenshots, a map or a run", () => {
+    for (const p of projects) {
+      const study = caseStudies[p.slug]!;
+      expect(p.media.length > 0 || study.map || study.run, p.name).toBeTruthy();
+    }
+  });
+
+  it("never link to a confidential one", () => {
+    const { links, media } = projects.find((p) => p.slug === "hamsynet")!;
+    expect(media).toEqual([]);
+    expect([links.live.url, links.github.url, links.demoVideo.url]).toEqual([undefined, undefined, undefined]);
   });
 
   it("exist for every service example", () => {

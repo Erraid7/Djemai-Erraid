@@ -73,7 +73,7 @@ export const skillCategories: SkillCategory[] = [
   {
     id: "database",
     label: "Database",
-    blurb: "Schemas designed from scratch, not scaffolded.",
+    blurb: "Schemas I designed from scratch.",
     items: [
       { name: "PostgreSQL", level: "core", aliases: ["Postgres"] },
       { name: "Prisma ORM", level: "core", aliases: ["Prisma"] },
@@ -89,7 +89,7 @@ export const skillCategories: SkillCategory[] = [
   {
     id: "ai",
     label: "AI & Agents",
-    blurb: "Grounded assistants and agent pipelines — and still learning.",
+    blurb: "Assistants that stick to the facts, and agents that work together.",
     items: [
       { name: "Python", level: "strong" },
       { name: "LLM APIs", level: "strong" },
@@ -126,7 +126,7 @@ export const skillCategories: SkillCategory[] = [
   {
     id: "design",
     label: "Design & UI",
-    blurb: "Enough design sense to build the thing, not just wire it.",
+    blurb: "Enough design sense to make it pleasant to use.",
     items: [
       { name: "Figma", level: "strong" },
       { name: "Design systems", level: "strong" },

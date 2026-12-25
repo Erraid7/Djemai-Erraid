@@ -12,7 +12,7 @@ export const whoami = {
   note: "No auth required. Nothing here is behind a login — the login route is a joke, remember.",
   detected: {
     curiosity: "high",
-    evidence: "you typed a URL that isn't in the sidebar",
+    evidence: "you typed a URL that isn't linked anywhere",
   },
   hint: "There are two more unlisted routes. One is a well-known HTTP joke.",
 };
@@ -21,6 +21,28 @@ export const coffee = {
   error: "I'm a teapot. I can brew you a backend, not an espresso.",
   rfc: "RFC 2324, Hyper Text Coffee Pot Control Protocol",
   accepts: ["tea", "code review", "freelance projects"],
+};
+
+export const bugs = {
+  message: "Every project here has had some. These are real.",
+  fixed: [
+    {
+      where: "PharmaFlow",
+      bug: "Removing a user left their products behind, belonging to nobody.",
+      fix: "Their products now go with them.",
+    },
+    {
+      where: "This portfolio",
+      bug: "The panel on the right offered things to try before its first request had left, so quick visitors clicked and nothing happened.",
+      fix: "It waits for the request now.",
+    },
+  ],
+  stillThere: [
+    {
+      where: "Refactoring Swarm",
+      bug: "My agents met a function that counts up forever. They wrote a polite comment about it and gave the file full marks.",
+    },
+  ],
 };
 
 export const secret = {

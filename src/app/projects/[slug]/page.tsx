@@ -1,13 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, Terminal } from "lucide-react";
-import { LinkButtons } from "@/components/client/LinkButtons";
-import { Markdown } from "@/components/client/Markdown";
-import { MediaGallery } from "@/components/client/MediaGallery";
-import { ProjectStatusBadge } from "@/components/client/ProjectStatus";
-import { SiteShell } from "@/components/site/SiteShell";
-import { getPublicProject, projectPath, publicProjects } from "@/lib/projects";
+import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { TourAssistant } from "@/components/client/TourAssistant";
+import { Gallery } from "@/components/site/Gallery";
+import { LinkButtons } from "@/components/site/LinkButtons";
+import { Page } from "@/components/site/PageTransition";
+import { ProjectStatusBadge } from "@/components/site/ProjectStatus";
+import { SwarmRun } from "@/components/site/SwarmRun";
+import { SystemMap } from "@/components/site/SystemMap";
+import { TechIcon } from "@/components/site/TechIcon";
+import { t } from "@/lib/i18n";
+import { findProject, projectPath } from "@/lib/projects";
+import { caseStudies } from "@/lib/seed/caseStudies";
+import { projects } from "@/lib/seed/projects";
 import { profile } from "@/lib/seed/profile";
 import { SITE_URL } from "@/lib/site";
 
@@ -16,11 +22,11 @@ type Props = { params: Promise<{ slug: string }> };
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return publicProjects.map(({ slug }) => ({ slug }));
+  return projects.map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const project = getPublicProject((await params).slug);
+  const project = findProject((await params).slug);
   if (!project) return {};
   const url = projectPath(project);
   return {
@@ -44,11 +50,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ProjectPage({ params }: Props) {
-  const project = getPublicProject((await params).slug);
+  const project = findProject((await params).slug);
   if (!project) notFound();
 
-  const index = publicProjects.indexOf(project);
-  const next = publicProjects[(index + 1) % publicProjects.length]!;
+  const study = caseStudies[project.slug]!;
+  const index = projects.indexOf(project);
+  const next = projects[(index + 1) % projects.length]!;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -60,8 +67,31 @@ export default async function ProjectPage({ params }: Props) {
     author: { "@type": "Person", name: profile.name, url: SITE_URL },
   };
 
+  // Projects with nothing else to show first open with this.
+  const inside = study.run ? (
+    <section>
+      <h2 className="mb-5 text-3xl font-bold">{t.caseStudy.swarm.title}</h2>
+      <SwarmRun run={study.run} />
+    </section>
+  ) : study.map ? (
+    <section>
+      <h2 className="text-3xl font-bold">{t.caseStudy.how}</h2>
+      <p className="mt-2 mb-5 max-w-2xl text-lg text-muted-foreground">{t.caseStudy.howText}</p>
+      <SystemMap map={study.map} />
+    </section>
+  ) : null;
+  const opening = project.media.length ? (
+    <Gallery project={project} />
+  ) : study.demo ? (
+    <section>
+      <h2 className="text-3xl font-bold">{t.assistant.title}</h2>
+      <p className="mt-2 mb-5 max-w-2xl text-lg text-muted-foreground">{t.assistant.text}</p>
+      <TourAssistant />
+    </section>
+  ) : null;
+
   return (
-    <SiteShell>
+    <Page>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -71,100 +101,117 @@ export default async function ProjectPage({ params }: Props) {
 
       <Link
         href="/projects"
-        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+        className="group inline-flex items-center gap-2 font-medium text-muted-foreground transition-colors hover:text-foreground"
       >
-        <ArrowLeft className="h-3.5 w-3.5" />
-        All projects
+        <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-1 rtl:rotate-180" />
+        {t.projects.back}
       </Link>
 
-      <div className="mt-5 flex flex-wrap items-center gap-3">
-        <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-          {project.name}
-        </h1>
-        <ProjectStatusBadge status={project.status} />
-      </div>
-      <p className="mt-1.5 text-muted-foreground">{project.role}</p>
-      <p className="mt-5 max-w-3xl text-lg leading-relaxed text-foreground/90">
-        {project.summary}
-      </p>
-
-      <div className="mt-6">
+      <div className="mt-6 grid items-end gap-x-12 gap-y-6 @4xl:grid-cols-[1.35fr_1fr]">
+        <div>
+          <ProjectStatusBadge status={project.status} />
+          <h1 className="mt-3 text-[clamp(2rem,6cqi,3.5rem)] leading-none wrap-break-word font-bold">{project.name}</h1>
+          <p className="mt-4 max-w-2xl text-xl leading-snug @xl:text-2xl">{project.tagline}</p>
+        </div>
         <LinkButtons links={project.links} />
       </div>
 
+      <div className="mt-10">{opening ?? inside}</div>
+
       {project.metrics?.length ? (
-        <dl className="mt-8 grid gap-3 sm:grid-cols-3">
+        <dl className="mt-10 grid gap-x-10 gap-y-6 border-y border-border py-8 @xl:grid-cols-3">
           {project.metrics.map((m) => (
-            <div
-              key={m.label}
-              className="flex flex-col-reverse justify-end rounded-lg border border-border bg-card px-4 py-3"
-            >
-              <dt className="text-[13px] text-muted-foreground">{m.label}</dt>
-              <dd className="mono text-xl font-semibold text-primary">{m.value}</dd>
+            <div key={m.label} className="flex flex-col-reverse justify-end">
+              <dt className="mt-1 text-muted-foreground">{m.plain ?? m.label}</dt>
+              <dd className="font-display text-4xl font-bold tracking-tight text-primary">{m.value}</dd>
             </div>
           ))}
         </dl>
       ) : null}
 
-      <div className="mt-8">
-        <MediaGallery
-          media={project.media}
-          fallbackReason={project.links.demoVideo.reason}
-          placeholder={{ title: project.name, stack: project.stack }}
-        />
+      <div className="mt-14 grid gap-x-14 gap-y-10 @3xl:grid-cols-2">
+        <section>
+          <h2 className="text-3xl font-bold">{t.caseStudy.problem}</h2>
+          <p className="mt-3 text-lg leading-relaxed">{study.problem}</p>
+        </section>
+        <section>
+          <h2 className="text-3xl font-bold">{t.caseStudy.solution}</h2>
+          <p className="mt-3 text-lg leading-relaxed">{study.solution}</p>
+        </section>
       </div>
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_260px]">
-        <div className="min-w-0">
-          <h2 className="text-xl font-semibold text-foreground">Case study</h2>
-          <Markdown
-            source={project.docsMarkdown}
-            skipHeading={project.name}
-            className="mt-4"
-          />
+      {opening && inside ? <div className="mt-16">{inside}</div> : null}
+
+      <section className="reveal mt-16 rounded-xl border border-border bg-surface p-6 @xl:p-9">
+        <p className="text-muted-foreground">{t.caseStudy.decision}</p>
+        <h2 className="mt-1 text-3xl font-bold">{study.decision.title}</h2>
+        <div className="mt-5 grid gap-x-14 gap-y-6 @3xl:grid-cols-2">
+          <div>
+            <h3 className="text-lg font-semibold text-primary">{t.caseStudy.choice}</h3>
+            <p className="mt-1.5 text-lg leading-relaxed">{study.decision.choice}</p>
+          </div>
+          {study.decision.cost ? (
+            <div>
+              <h3 className="text-lg font-semibold text-post">{t.caseStudy.cost}</h3>
+              <p className="mt-1.5 text-lg leading-relaxed">{study.decision.cost}</p>
+            </div>
+          ) : null}
         </div>
+      </section>
 
-        <aside className="min-w-0 space-y-8">
-          <section>
-            <h2 className="text-base font-semibold text-foreground">Highlights</h2>
-            <ul className="mt-3 list-disc space-y-2 pl-4 text-sm leading-relaxed text-muted-foreground marker:text-primary">
-              {project.bullets.map((b) => (
-                <li key={b}>{b}</li>
-              ))}
-            </ul>
-          </section>
-          <section>
-            <h2 className="text-base font-semibold text-foreground">Stack</h2>
-            <ul className="mt-3 flex flex-wrap gap-1.5">
-              {project.stack.map((s) => (
-                <li
-                  key={s}
-                  className="mono rounded-md border border-border bg-surface-2 px-2 py-0.5 text-[13px] text-foreground/85"
-                >
-                  {s}
-                </li>
-              ))}
-            </ul>
-          </section>
-        </aside>
+      <div className="mt-16 grid gap-x-14 gap-y-12 @3xl:grid-cols-2">
+        <section>
+          <h2 className="text-3xl font-bold">{t.caseStudy.results}</h2>
+          <ul className="mt-5 space-y-3.5 text-lg leading-relaxed">
+            {study.results.map((r) => (
+              <li key={r} className="flex gap-3">
+                <Check aria-hidden className="mt-1 size-5 shrink-0 text-primary" strokeWidth={2.5} />
+                {r}
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section>
+          <h2 className="text-3xl font-bold">{t.caseStudy.details}</h2>
+          <p className="mt-2 text-muted-foreground">{project.role}</p>
+          <ul className="mt-4 list-disc space-y-3 ps-5 leading-relaxed marker:text-primary">
+            {study.details.map((d) => (
+              <li key={d}>{d}</li>
+            ))}
+          </ul>
+          <ul aria-label={t.projects.stack} className="mt-6 flex flex-wrap gap-2">
+            {project.stack.map((s) => (
+              <li key={s} className="inline-flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-[15px]">
+                <TechIcon name={s} />
+                {s}
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
 
-      <footer className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6 text-sm">
+      <div className="mt-20 grid gap-4 @2xl:grid-cols-2">
         <Link
-          href={`/#GET:/api/projects/${project.id}`}
-          className="inline-flex items-center gap-2 text-muted-foreground transition-colors hover:text-foreground"
+          href="/contact"
+          className="press group flex items-center justify-between gap-4 rounded-xl bg-primary p-6 text-primary-foreground @xl:p-8"
         >
-          <Terminal className="h-4 w-4 text-primary" />
-          Open in the API client
+          <span>
+            <span className="block">{t.projects.similar}</span>
+            <span className="mt-1 block font-display text-2xl font-semibold @xl:text-3xl">{t.nav.cta}</span>
+          </span>
+          <ArrowRight className="size-7 shrink-0 transition-transform duration-300 ease-out-expo group-hover:translate-x-1.5 rtl:rotate-180" />
         </Link>
         <Link
           href={projectPath(next)}
-          className="inline-flex items-center gap-2 font-medium text-primary"
+          className="press group flex items-center justify-between gap-4 rounded-xl border border-border-strong bg-surface p-6 hover:border-primary @xl:p-8"
         >
-          Next: {next.name}
-          <ArrowRight className="h-4 w-4" />
+          <span>
+            <span className="block text-muted-foreground">{t.projects.next}</span>
+            <span className="mt-1 block font-display text-2xl font-semibold @xl:text-3xl">{next.name}</span>
+          </span>
+          <ArrowRight className="size-7 shrink-0 text-primary transition-transform duration-300 ease-out-expo group-hover:translate-x-1.5 rtl:rotate-180" />
         </Link>
-      </footer>
-    </SiteShell>
+      </div>
+    </Page>
   );
 }

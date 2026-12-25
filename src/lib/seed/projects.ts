@@ -1,12 +1,16 @@
 import type { Project } from "@/lib/types";
 
 /**
- * Every stack, number, and claim below was checked against the project's own
- * repository (Sept 2026). If a repo changes, re-check before editing here —
- * the Skills page derives its evidence from these `stack` arrays.
+ * The facts about each project; its story is in `caseStudies.ts`.
  *
- * Array order is the order `/api/projects` returns, most recent work first.
+ * Every stack, number and claim was checked against the project's own
+ * repository in 2026. If a repository changes, check again before editing: the
+ * Skills page derives its evidence from these `stack` arrays.
+ *
+ * Projects appear everywhere in this order, the biggest first.
  */
+// Screenshots under /screenshots/ are copies with names, emails and birth
+// dates blurred. Never point those entries back at the originals.
 export const projects: Project[] = [
   // Internship work for a client of Alias Agency. The client and product
   // names are deliberately omitted everywhere on this site — no links, no
@@ -15,21 +19,17 @@ export const projects: Project[] = [
     id: 8,
     slug: "ai-tour-assistant",
     name: "AI Tour-Recommendation Assistant",
-    role: "AI/Backend Engineering Intern — Alias Agency · 2-person team",
-    pinned: true,
+    shortName: "AI Tour Assistant",
+    role: "AI/Backend Engineering Intern at Alias Agency, team of two",
     status: { kind: "internship", label: "Internship · client work" },
+    tagline: "Describe a trip in your own words, get real tours you can book.",
+    tint: "#c2703d",
     summary:
-      "A grounded, multilingual conversational assistant that turns plain-language trip requests into real, bookable tours for a client's tourism platform.",
+      "A chat assistant that turns a wish written in French, English, Arabic or Darija into real tours people can book, for a client's tourism platform.",
     metrics: [
-      { value: "20% → 46%", label: "precision@3 on vague requests" },
-      { value: "92%", label: "intent accuracy on follow-up turns" },
+      { value: "20% → 46%", label: "precision@3 on vague requests", plain: "of the top suggestions fit, even when the request was vague" },
+      { value: "92%", label: "intent accuracy on follow-up turns", plain: "of follow-up questions understood correctly" },
       { value: "1,400+", label: "automated tests" },
-    ],
-    bullets: [
-      "Co-built with a fellow intern: a Django app and React chat widget that understands French, English, and Arabic (including basic Darija) — and only ever answers with tours that actually exist.",
-      "Hybrid retrieval — hard database filters first, then multilingual semantic re-ranking — lifted precision@3 on vague, vibe-based requests from 20% to 46%.",
-      "Grounding guardrails check every recommendation against the live database before it's shown; all 3 acceptance scenarios pass, including the one where the right answer is to recommend nothing.",
-      "Conversation memory across turns, streamed responses (tour cards land seconds before the text), and a 1,400+ test suite, packaged with Docker to drop into the client's codebase unchanged.",
     ],
     stack: [
       "Python",
@@ -45,66 +45,52 @@ export const projects: Project[] = [
     ],
     media: [],
     links: {
-      live: { available: false, reason: "Client work — no public demo." },
-      github: { available: false, reason: "Private repository (client restriction)." },
+      live: { available: false, reason: "Client work, so there's no public demo." },
+      github: { available: false, reason: "The code belongs to the client." },
       demoVideo: {
         available: false,
-        reason: "No screenshots or recordings can be shared — client restriction.",
+        reason: "The client doesn't allow recordings.",
       },
     },
-    docsMarkdown:
-      "## AI Tour-Recommendation Assistant\n\nBuilt during my summer 2026 AI/Backend engineering internship at Alias Agency, in a team of two interns, for a client running a tourism booking platform. The brief: let a customer describe a trip in plain language — in French, English, or Arabic, including basic Algerian Darija — and get back real tours they can actually book. Never an invented one.\n\nThe core tension is that language models are fluent but not factual, and the product needed the opposite. So the model never decides what exists: it understands the request and writes the reply, while the recommendations themselves come from ordinary database queries. On top of those hard filters, multilingual semantic re-ranking handles vague, vibe-based requests — which took **precision@3 on those queries from 20% to 46%**.\n\nEvery tour the assistant mentions is checked against the live database before it's shown. All three of the brief's acceptance scenarios pass, including the one where the correct answer is to recommend nothing at all. Around that core: conversation memory across turns (92% intent accuracy on follow-ups), streamed responses so tour cards appear seconds before the text finishes, and a 1,400+ test suite.\n\nIt was built to drop into the client's existing codebase without modifying any of its code. Out of respect for the client, there are no links, screenshots, or names here.",
   },
+  // A confidential client: its name may be published, but no link, repository
+  // or screenshot of it.
   {
-    id: 1,
-    slug: "esi-flow",
-    name: "ESI Flow",
-    role: "Team Lead — 5-person team",
-    pinned: true,
-    status: { kind: "live", label: "Live" },
+    id: 7,
+    slug: "hamsynet",
+    name: "HamsyNet",
+    role: "Sole Full-Stack Developer, confidential client",
+    status: { kind: "hosted-private", label: "Hosted · confidential" },
+    tagline: "Members, roles and files for a private organisation, fully in Arabic.",
+    tint: "#5b6b7a",
     summary:
-      "A live, multi-role maintenance-request platform for ESI — staff and students report issues, technicians handle interventions, admins manage equipment and assignments.",
-    bullets: [
-      "Led a 5-member team through system design, database architecture, and end-to-end delivery in Agile sprints.",
-      "Wrote most of the Express/PostgreSQL backend, including JWT-secured role-based access for 3 roles (Admin, Technician, Personnel) and the Sequelize data model.",
-      "Automated preventive maintenance: scheduled jobs open periodic and seasonal requests on their own, with email notifications and Cloudinary-backed photo uploads.",
-      "Built into a Next.js frontend with equipment-status dashboards, exportable tables, and English/French localization; deployed on Vercel and Render.",
+      "A management system for a private organisation, entirely in Arabic: its members, its hierarchy, its permissions and its files in one place.",
+    metrics: [
+      { value: "240+", label: "tests against real services", plain: "automated tests, run on real services" },
+      { value: "26", label: "data models" },
+      { value: "7", label: "background job queues" },
     ],
-    stack: ["Next.js", "JavaScript", "Express.js", "Sequelize", "PostgreSQL", "JWT", "Tailwind CSS", "Cloudinary"],
-    media: [
-      { type: "image", src: "https://res.cloudinary.com/umxjpowx/image/upload/v1785167285/Capture_d_%C3%A9cran_2026-07-27_163903_hyeabf.png", alt: "ESI Flow Responsive WebApp" },
-      { type: "image", src: "https://res.cloudinary.com/umxjpowx/image/upload/v1785167265/Capture_d_%C3%A9cran_2026-07-27_164013_wubf58.png", alt: "ESI Flow login" },
-      { type: "image", src: "https://res.cloudinary.com/umxjpowx/image/upload/v1785167254/Capture_d_%C3%A9cran_2026-07-27_163945_i18lxg.png", alt: "ESI Flow home" },
-      { type: "image", src: "https://res.cloudinary.com/umxjpowx/image/upload/v1785167243/Capture_d_%C3%A9cran_2026-07-27_164124_wd7ki9.png", alt: "ESI Flow admin panel" },
-      { type: "image", src: "https://res.cloudinary.com/umxjpowx/image/upload/v1785167240/Capture_d_%C3%A9cran_2026-07-27_164215_gevbgq.png", alt: "ESI Flow tasks management" },
-      { type: "image", src: "https://res.cloudinary.com/umxjpowx/image/upload/v1785167241/Capture_d_%C3%A9cran_2026-07-27_164140_yprwu1.png", alt: "ESI Flow requests management" },
-    ],
+    stack: ["Next.js", "TypeScript", "Fastify", "Prisma", "PostgreSQL", "Redis", "BullMQ", "JWT", "Zod", "Cloudflare R2", "Docker", "Vitest"],
+    media: [],
     links: {
-      live: { available: true, url: "https://esi-flow.vercel.app" },
-      github: { available: true, url: "https://github.com/Erraid7/esi_flow_front" },
-      demoVideo: { available: true, url: "https://drive.google.com/file/u/0/d/1tgZCjCQEHpD4X_ky7EZoUFjWV6vSUqin/view" },
+      live: { available: false, reason: "The client keeps this one private." },
+      github: { available: false, reason: "The code belongs to the client." },
+      demoVideo: { available: false, reason: "The client doesn't allow recordings." },
     },
-    docsMarkdown:
-      "## ESI Flow\n\nESI Flow is a multi-role maintenance-request platform for ESI: staff and students report problems, technicians take on the interventions, and admins manage equipment, users, and assignments — the kind of internal tool a school actually needs but rarely has.\n\nAs team lead on a 5-person team, I owned the system design and database architecture and coordinated delivery through Agile sprints. I also wrote most of the backend: an Express API on PostgreSQL with a Sequelize data model and JWT-secured role-based access across 3 roles (Admin, Technician, Personnel).\n\nMaintenance doesn't have to wait for someone to report a problem. Scheduled jobs open **periodic and seasonal maintenance requests** on their own, email notifications keep people in the loop, and photos of issues upload straight to Cloudinary. The Next.js frontend adds equipment-status dashboards, exportable tables, and English/French localization.\n\nIt's live today on Vercel and Render — not a class demo that only ran once.",
   },
   {
     id: 2,
     slug: "khatma",
     name: "Khatma",
     role: "Solo Full-Stack Developer",
-    pinned: true,
     status: { kind: "live", label: "V1 live · redesign underway" },
+    tagline: "A steady, trackable plan for memorizing the Quran.",
+    tint: "#11807a",
     summary:
-      "A Quran memorization platform I'm building solo. V1, the self-managed student workflow on a real backend, is live — and I'm now redesigning it from the ground up.",
+      "A Quran memorization platform I'm building alone. The first version is live, for students who manage their own plan, and I'm now redesigning it from the ground up.",
     metrics: [
       { value: "500+", label: "V1 backend tests" },
       { value: "22", label: "data models" },
-    ],
-    bullets: [
-      "Designed around trust: every teacher must pass a strict ijaza-verification process, reviewed by admins, before supervising any student.",
-      "Prototyped the complete platform first as a frontend-only demo — every role, running on an in-browser mock engine — then shipped V1 on a real backend.",
-      "Built the V1 backend for the self-managed student workflow on Fastify, Prisma, and PostgreSQL: session-based auth with Argon2 hashing, 22 data models, and 500+ automated tests.",
-      "An installable PWA whose relational core — plans, daily logs, revision cycles, progress tracking — makes it the most architecturally demanding project I've built solo.",
     ],
     stack: ["Next.js", "TypeScript", "Fastify", "Prisma", "PostgreSQL", "TanStack Query", "Zod", "PWA", "Docker", "Vitest"],
     media: [
@@ -120,81 +106,94 @@ export const projects: Project[] = [
       },
       github: {
         available: false,
-        reason: "Private repository — the live site shows the product.",
+        reason: "The code is private.",
       },
-      demoVideo: { available: false, reason: "No demo recording yet — check back soon." },
+      demoVideo: { available: false, reason: "No recording yet." },
     },
-    docsMarkdown:
-      "## Khatma\n\nKhatma is a Quran memorization platform I'm designing and building alone — architecture, schema, backend, and frontend.\n\nIt's built around everyone involved in memorization: the hafiz (student) following a proven memorization plan, the teacher reviewing and guiding that progress, the parent keeping track, and the admin overseeing the structure. Its core differentiator is trust: every teacher must pass a strict **ijaza-verification** process, reviewed by admins, before they're allowed to supervise a student.\n\nIt started as a frontend-only demo of the complete vision — every role, running on an in-browser mock engine. **V1 is now live**: the first release on the real backend, covering the self-managed student workflow — plans, daily logs, revision cycles, and progress tracking. I'm now redesigning the product from the ground up. Teachers, parents, and a native app are planned for V2.\n\nThe V1 backend runs on Fastify, Prisma, and PostgreSQL, with session-based authentication, Argon2 password hashing, and 500+ automated tests. The hardest part wasn't any single feature — it was keeping 22 interdependent data models and all the role-specific logic coherent as the platform grew.",
   },
   {
     id: 3,
     slug: "pharmaflow",
     name: "PharmaFlow",
-    role: "Sole Developer — freelance",
-    pinned: true,
+    role: "Sole developer, freelance",
     status: { kind: "live", label: "Live in production" },
+    tagline: "Every product the pharmacy is missing, on one shared list.",
+    tint: "#0e9fb5",
+    cover: 1,
     summary:
-      "A live, mobile-first coordination platform: pharmacy staff flag missing products from their phones, and the manager orders from one centralized list.",
-    bullets: [
-      "Closed a stock-visibility gap left by desktop-only software nobody kept updated: workers flag needed products from their phones, the manager marks each one ordered once purchased.",
-      "Built a fully separated architecture — a Next.js 16 frontend and an Express 5 / MongoDB API — deployable and scalable independently.",
-      "Implemented JWT authentication over HttpOnly cookies with Admin/Worker roles, so only admins can mark products as ordered or manage users.",
-      "Fixed a data-integrity bug in user removal with proper cascade deletion, and added admin-only bulk tooling.",
-      "Hardened the API with Zod validation, rate limiting, Helmet, and CORS, behind a mobile-first UI covering the full 320px–1440px range.",
-    ],
+      "Pharmacy staff flag missing products from their phones, and the manager orders from one shared list. Live in production.",
     stack: ["Next.js", "TypeScript", "Express.js", "MongoDB", "Mongoose", "JWT", "TanStack Query", "Zod", "Tailwind CSS"],
     media: [
       { type: "image", src: "https://res.cloudinary.com/umxjpowx/image/upload/v1785189087/capture_d_%C3%A9cran_2026-07-27_164448_yqkzog.png", alt: "PharmaFlow login" },
-      { type: "image", src: "https://res.cloudinary.com/umxjpowx/image/upload/v1785189073/Capture_d_%C3%A9cran_2026-07-27_224722_esbkua.png", alt: "PharmaFlow needed products" },
-      { type: "image", src: "https://res.cloudinary.com/umxjpowx/image/upload/v1785189072/Capture_d_%C3%A9cran_2026-07-27_224750_wotcs3.png", alt: "PharmaFlow ordered products" },
-      { type: "image", src: "https://res.cloudinary.com/umxjpowx/image/upload/v1785190940/Copy_of_ESI_FLOW_PROJECT_vffkty.png", alt: "PharmaFlow mobile view" },
+      { type: "image", src: "/screenshots/pharmaflow-needed.webp", alt: "PharmaFlow needed products" },
+      { type: "image", src: "/screenshots/pharmaflow-ordered.webp", alt: "PharmaFlow ordered products" },
+      { type: "image", src: "/screenshots/pharmaflow-mobile.webp", alt: "PharmaFlow mobile view" },
     ],
     links: {
       live: { available: true, url: "https://pharmacy-product-platform.vercel.app" },
       github: { available: true, url: "https://github.com/Erraid7/pharmacy-product-platform" },
-      demoVideo: { available: false, reason: "No walkthrough video — the live site above covers this." },
+      demoVideo: { available: false, reason: "No recording: the live site shows it better." },
     },
-    docsMarkdown:
-      "## PharmaFlow\n\nPharmaFlow started from a real gap. The pharmacy's desktop software was never kept up to date, so missing products went unnoticed until a customer asked for them. Now staff flag a missing product from their phone the moment they notice it, and the manager works from one centralized list — marking each item ordered once it's purchased.\n\nThe architecture is a fully separated frontend and backend: a Next.js 16 app (shadcn/ui, Tailwind CSS v4, TanStack Query, React Hook Form + Zod) talking to an Express 5 API (MongoDB/Mongoose, JWT auth over HttpOnly cookies, Zod validation, Helmet, CORS, and rate limiting) — deployable and scaled independently of each other.\n\nAuthentication distinguishes Admin and Worker roles: both can view and manage products, but only admins can mark a product as ordered or manage user accounts. Along the way I fixed a data-integrity bug in user removal with **proper cascade deletion**, and added admin-only bulk tooling. The UI adapts fully across 320px–1440px, switching between bottom navigation on mobile and a sidebar on desktop, with loading skeletons and toast feedback on every action so nothing feels like it silently failed.\n\nBuilt as a freelance project, it's live in production today.",
+  },
+  {
+    id: 1,
+    slug: "esi-flow",
+    name: "ESI Flow",
+    role: "Team lead, 5 people",
+    status: { kind: "live", label: "Live" },
+    tagline: "Report something broken at school, then follow it until it's fixed.",
+    tint: "#2459c4",
+    cover: 3,
+    summary:
+      "A maintenance platform for my school: people report a problem, admins assign it, technicians fix it, and everyone can follow it.",
+    stack: ["Next.js", "JavaScript", "Express.js", "Sequelize", "PostgreSQL", "JWT", "Tailwind CSS", "Cloudinary"],
+    media: [
+      { type: "image", src: "https://res.cloudinary.com/umxjpowx/image/upload/v1785167285/Capture_d_%C3%A9cran_2026-07-27_163903_hyeabf.png", alt: "ESI Flow Responsive WebApp" },
+      { type: "image", src: "https://res.cloudinary.com/umxjpowx/image/upload/v1785167265/Capture_d_%C3%A9cran_2026-07-27_164013_wubf58.png", alt: "ESI Flow login" },
+      { type: "image", src: "https://res.cloudinary.com/umxjpowx/image/upload/v1785167254/Capture_d_%C3%A9cran_2026-07-27_163945_i18lxg.png", alt: "ESI Flow home" },
+      { type: "image", src: "https://res.cloudinary.com/umxjpowx/image/upload/v1785167243/Capture_d_%C3%A9cran_2026-07-27_164124_wd7ki9.png", alt: "ESI Flow admin panel" },
+      { type: "image", src: "https://res.cloudinary.com/umxjpowx/image/upload/v1785167240/Capture_d_%C3%A9cran_2026-07-27_164215_gevbgq.png", alt: "ESI Flow tasks management" },
+      { type: "image", src: "/screenshots/esi-flow-requests.webp", alt: "ESI Flow requests management" },
+    ],
+    links: {
+      live: { available: true, url: "https://esi-flow.vercel.app" },
+      github: { available: true, url: "https://github.com/Erraid7/esi_flow_front" },
+      demoVideo: { available: true, url: "https://drive.google.com/file/u/0/d/1tgZCjCQEHpD4X_ky7EZoUFjWV6vSUqin/view" },
+    },
   },
   {
     id: 4,
     slug: "refactoring-swarm",
     name: "Refactoring Swarm",
-    role: "Designer & Builder",
-    pinned: true,
+    role: "Agents and orchestration, team of five",
     status: { kind: "completed", label: "Completed · open source" },
-    summary: "An autonomous 4-agent pipeline — Auditor, Fixer, Tester, Documenter — that reviews, refactors, tests, and documents Python code.",
-    bullets: [
-      "Chained agents that analyze code quality, propose refactors, generate tests, and update documentation — without a human in the loop.",
-      "Applied swarm intelligence principles to coordinate LLM-powered agents with clearly separated responsibilities.",
-      "Structured inter-agent communication so each agent's output becomes verified input for the next.",
-    ],
+    tagline: "Three AI agents that review, fix and check code in a loop.",
+    tint: "#7a4be0",
+    summary:
+      "Three AI agents that work in a loop on Python code: one plans, one fixes, one checks the result with real tools.",
     stack: ["Python", "LLM APIs", "Multi-agent systems"],
-    media: [
-      { type: "image", src: "https://res.cloudinary.com/umxjpowx/image/upload/v1785268059/ChatGPT_Image_Jul_28_2026_08_37_35_PM_dlhrls.png", alt: "Refactoring Swarm pipeline" },
+    metrics: [
+      { value: "1.94 → 10", label: "Pylint score in two runs", plain: "code quality score out of 10, in two runs" },
+      { value: "3", label: "AI agents, one job each" },
+      { value: "10", label: "tries at most before it stops" },
     ],
+    media: [],
     links: {
-      live: { available: false, reason: "This is a CLI/pipeline tool, not a hosted app — no live URL applies." },
+      live: { available: false, reason: "It runs in a terminal, so there's nothing to host." },
       github: { available: true, url: "https://github.com/Erraid7/Refactoring-Swarm-Equipe-24" },
-      demoVideo: { available: false, reason: "Recording planned — check back soon." },
+      demoVideo: { available: false, reason: "No recording yet." },
     },
-    docsMarkdown:
-      "## Refactoring Swarm\n\nRefactoring Swarm is an autonomous pipeline of 4 LLM-powered agents — Auditor, Fixer, Tester, Documenter — that walks through a Python codebase the way a careful senior engineer would, without a human in the loop.\n\nThe Auditor analyzes code quality and flags issues; the Fixer proposes and applies refactors; the Tester generates tests against the refactored code; the Documenter updates documentation to match. Each agent has a narrow, clearly separated responsibility, and each one's output becomes verified input for the next — so mistakes don't silently compound down the chain.\n\nThis was my first real exploration of applying swarm-intelligence principles (coordination through role separation, not a single do-everything prompt) to a genuine engineering workflow, rather than a toy demo.",
   },
   {
     id: 5,
     slug: "cse-website",
     name: "CSE Club Website",
     role: "Contributor",
-    pinned: true,
     status: { kind: "live", label: "Live" },
-    summary: "The public site for Club Scientifique de l'ESI — responsive components and an infinite-scroll, direction-reactive sponsor slider.",
-    bullets: [
-      "Built responsive frontend components used across the club's public site.",
-      "Implemented an infinite-scroll sponsor slider with direction-reactive animation.",
-    ],
+    tagline: "The public home of a 1,000+ member student tech club.",
+    tint: "#2a8fb8",
+    summary:
+      "The public website of my school's tech club, with responsive components and a sponsor band that reacts to your scrolling.",
     stack: ["Next.js", "TypeScript", "Tailwind CSS"],
     media: [
       { type: "image", src: "https://res.cloudinary.com/umxjpowx/image/upload/v1785193429/Capture_d_%C3%A9cran_2026-07-27_235001_avdi6y.png", alt: "CSE Club Website" },
@@ -205,75 +204,36 @@ export const projects: Project[] = [
     ],
     links: {
       live: { available: true, url: "https://cse.club/" },
-      github: { available: false, reason: "Confidential club project." },
+      github: { available: false, reason: "The code belongs to the club." },
       demoVideo: { available: false, reason: "No walkthrough video recorded yet." },
     },
-    docsMarkdown:
-      "## CSE Club Website\n\nThe public-facing website for Club Scientifique de l'ESI (CSE), the 1,000+ member student tech club I led as president in 2025–2026.\n\nI contributed responsive frontend components used across the site, and built the sponsor section's infinite-scroll slider — direction-reactive, so it responds naturally to how a visitor scrolls rather than looping on a fixed timer. Small in scope compared to the other projects here, but it's real, shipped, and still live for the club today.",
   },
   {
     id: 6,
     slug: "esi-run",
     name: "ESI Run",
     role: "Developer",
-    pinned: true,
     status: { kind: "completed", label: "Completed · desktop app" },
-    summary: "A desktop public-transportation management system: accounts, pass management, complaint handling, and validation workflows.",
-    bullets: [
-      "Implemented the full business logic in Java/JavaFX — accounts, pass issuance and validation, complaints — with CSV-based persistence.",
-      "Wrote test harnesses covering the user, pass, complaint, and persistence flows, including save-and-reload round trips of every record type.",
-    ],
+    tagline: "Passes, users and complaints for a transport network, in one app.",
+    tint: "#3b82c4",
+    cover: 4,
+    summary:
+      "A desktop app to manage a transport network: its users, its passes and its complaints.",
     stack: ["Java", "JavaFX", "Maven"],
     media: [
-      { type: "image", src: "https://res.cloudinary.com/umxjpowx/image/upload/v1785191802/Capture_d_%C3%A9cran_2026-07-27_233315_xhy89x.png", alt: "ESI Run dashboard" },
-      { type: "image", src: "https://res.cloudinary.com/umxjpowx/image/upload/v1785191799/Capture_d_%C3%A9cran_2026-07-27_233326_i37xb8.png", alt: "ESI Run user management" },
-      { type: "image", src: "https://res.cloudinary.com/umxjpowx/image/upload/v1785191799/Capture_d_%C3%A9cran_2026-07-27_233406_bq9fmm.png", alt: "ESI Run new user" },
-      { type: "image", src: "https://res.cloudinary.com/umxjpowx/image/upload/v1785191796/Capture_d_%C3%A9cran_2026-07-27_233419_qc4mj9.png", alt: "ESI Run transport passes" },
-      { type: "image", src: "https://res.cloudinary.com/umxjpowx/image/upload/v1785191799/Capture_d_%C3%A9cran_2026-07-27_233429_b7ijxx.png", alt: "ESI Run pass details" },
-      { type: "image", src: "https://res.cloudinary.com/umxjpowx/image/upload/v1785191795/Capture_d_%C3%A9cran_2026-07-27_233507_mqzkwo.png", alt: "ESI Run new pass" },
-      { type: "image", src: "https://res.cloudinary.com/umxjpowx/image/upload/v1785191796/Capture_d_%C3%A9cran_2026-07-27_233540_jrnxqa.png", alt: "ESI Run complaints" },
+      { type: "image", src: "/screenshots/esi-run-dashboard.webp", alt: "ESI Run dashboard" },
+      { type: "image", src: "/screenshots/esi-run-users.webp", alt: "ESI Run user management" },
+      { type: "image", src: "/screenshots/esi-run-new-user.webp", alt: "ESI Run new user" },
+      { type: "image", src: "/screenshots/esi-run-passes.webp", alt: "ESI Run transport passes" },
+      { type: "image", src: "/screenshots/esi-run-pass-details.webp", alt: "ESI Run pass details" },
+      { type: "image", src: "/screenshots/esi-run-new-pass.webp", alt: "ESI Run new pass" },
+      { type: "image", src: "/screenshots/esi-run-complaints.webp", alt: "ESI Run complaints" },
       { type: "image", src: "https://res.cloudinary.com/umxjpowx/image/upload/v1785191796/Capture_d_%C3%A9cran_2026-07-27_233559_yktook.png", alt: "ESI Run new complaint" },
     ],
     links: {
       live: { available: false, reason: "Desktop application, there's no hosted version." },
       github: { available: true, url: "https://github.com/Erraid7/javaFX_project" },
-      demoVideo: { available: false, reason: "Recording planned — check back soon." },
+      demoVideo: { available: false, reason: "No recording yet." },
     },
-    docsMarkdown:
-      "## ESI Run\n\nESI Run is a desktop management system for a public-transportation network: user accounts, transit pass issuance and renewal, complaint handling, and pass validation, all in one Java/JavaFX application.\n\nI implemented the full business logic across these subsystems with CSV-based persistence, then wrote test harnesses exercising the user, pass, and complaint flows and verifying that every record survives a save-and-reload round trip — the part that mattered most, since a transit system with silent persistence bugs is worse than no system at all.\n\nIt's a good example of the same care about correctness applied outside the web stack I use most.",
-  },
-
-  // Hidden — confidential client project, intentionally not pinned in the
-  // sidebar. Reachable only by editing the URL bar to /api/projects/7.
-  {
-    id: 7,
-    slug: "hamsynet",
-    name: "HamsyNet",
-    role: "Sole Full-Stack Developer — confidential client",
-    pinned: false,
-    status: { kind: "hosted-private", label: "Hosted · confidential" },
-    summary:
-      "A confidential, fully Arabic (RTL) mini-ERP for a private organisation — members, a multi-level executive hierarchy, territory-scoped roles, and files — rebuilt from scratch on a production-grade backend.",
-    metrics: [
-      { value: "240+", label: "tests against real services" },
-      { value: "26", label: "data models" },
-      { value: "7", label: "background job queues" },
-    ],
-    bullets: [
-      "Modeled the organisation's real multi-level bureau hierarchy so authorization follows how authority actually flows — dynamic, territory-scoped grants instead of a flat admin/user split.",
-      "Built the backend on Fastify, Prisma, and PostgreSQL behind a connection pooler, with JWT access/refresh tokens in httpOnly cookies and Argon2 password hashing.",
-      "Moved slow work off the request path: Redis-backed BullMQ workers handle notification fan-out, virus scanning, email, exports, and materialized-view refreshes.",
-      "Built in observability from day one (Prometheus metrics, OpenTelemetry and Sentry hooks), with 240+ tests running against real Postgres, Redis, and object storage — no mocks.",
-      "Designed a fully right-to-left Arabic interface for a non-technical member base, on a typed API layer that switched from a mock backend to the real one through a single environment variable.",
-    ],
-    stack: ["Next.js", "TypeScript", "Fastify", "Prisma", "PostgreSQL", "Redis", "BullMQ", "JWT", "Zod", "Cloudflare R2", "Docker", "Vitest"],
-    media: [],
-    links: {
-      live: { available: false, reason: "Confidential — the client hasn't authorized a public link." },
-      github: { available: false, reason: "Private repository under client confidentiality." },
-      demoVideo: { available: false, reason: "Not permitted to share due to client confidentiality." },
-    },
-    docsMarkdown:
-      "## HamsyNet\n\nHamsyNet is a confidential platform I built for a private organisation that had outgrown its old system. It's effectively a mini ERP: members, a multi-level executive hierarchy, role assignment, and internal files, in one fully Arabic, right-to-left interface built for a non-technical member base.\n\nThe interesting problem wasn't CRUD. It was modeling a real bureau hierarchy faithfully enough that authorization follows how authority actually flows through the organisation — **dynamic, territory-scoped grants** instead of a generic admin/user split.\n\nThe backend runs on Fastify, Prisma, and PostgreSQL behind a connection pooler, with JWT access and refresh tokens in httpOnly cookies. Redis backs caching, idempotency, and BullMQ workers that take slow work off the request path: notification fan-out, virus scanning, email, exports, and materialized-view refreshes. Observability was there from the start — Prometheus metrics plus OpenTelemetry and Sentry hooks — and 240+ tests run against real Postgres, Redis, and object storage, not mocks. The frontend talks to everything through a strict typed API layer that ran on a full mock backend during development and switched to the real API with a single environment variable.\n\nIt's complete and hosted, but out of respect for the client's confidentiality, that's as specific as this one gets — no public link, repo, or screenshots. If you want more detail, ask me directly.",
   },
 ];

@@ -1,25 +1,31 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-import { CustomCursor } from "@/components/client/CustomCursor";
-import { PreloadResources } from "@/components/client/PreloadResources";
-import { SITE_URL } from "@/lib/site";
+import { ClientProvider } from "@/components/client/ClientProvider";
+import { Workspace } from "@/components/client/Workspace";
+import { locale } from "@/lib/i18n";
+import { projects } from "@/lib/seed/projects";
+import { PAGES, pageForRequest } from "@/lib/routes";
+import { SITE_URL, THEME_KEY } from "@/lib/site";
+
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
+  subsets: ["latin"],
+});
 
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
 });
 
 const jetbrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
 });
 
 const NAME = "DJEMAI Mohamed Erraid";
 const DESCRIPTION =
-  "DJEMAI Mohamed Erraid -- freelance full-stack web developer and 4th-year Software Engineering (SIL) student at ESI Algiers. Portfolio built as a real API client: browse projects like ESI Flow, Khatma, and PharmaFlow.";
+  "Freelance full-stack web developer in Algiers. DJEMAI Mohamed Erraid builds complete web apps, from first idea to live site: see PharmaFlow, Khatma, ESI Flow and more.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -63,8 +69,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#25282f",
-  colorScheme: "dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f4f8f5" },
+    { media: "(prefers-color-scheme: dark)", color: "#07140f" },
+  ],
 };
 
 const personJsonLd = {
@@ -85,40 +93,44 @@ const personJsonLd = {
   },
 };
 
+/** Old "#GET:/api/projects/2" links and where they live now. */
+const OLD_LINKS = Object.fromEntries(
+  [
+    ...PAGES.map((p) => p.request),
+    ...projects.map((p) => ({ method: "GET", url: `/api/projects/${p.id}` }) as const),
+  ].map((request) => [`#${request.method}:${request.url}`, pageForRequest(request)]),
+);
+
 /**
- * Runs before first paint, on the home page only. The home response is in the
- * HTML for search engines and fast loads, but two kinds of visit shouldn't see
- * it flash by first: a first visit that opens on the boot sequence, and a deep
- * link (`#GET:/...`) to some other response. The CSS is in globals.css.
+ * Runs before first paint, so neither the wrong theme nor the home page
+ * flashes by on the way to where an old link points.
  */
-const PRE_PAINT = `if(location.pathname==="/")try{
-var c=document.documentElement.classList;
-if(!sessionStorage.getItem("boot-sequence-shown")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)c.add("boot-cover");
-if(location.hash&&location.hash!=="#GET:/api/home")c.add("deep-link");
-}catch(e){}`;
+const PRE_PAINT = `try{var s=localStorage.getItem("${THEME_KEY}");if(s?s==="dark":matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.classList.add("dark")}catch(e){}
+if(location.pathname==="/"&&location.hash){var p=${JSON.stringify(OLD_LINKS)}[location.hash];if(p&&p!=="/")location.replace(p)}`;
 
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     // The font variables have to sit on <html>: Tailwind's theme resolves
-    // --font-sans/--font-mono at :root, where variables set on <body> don't exist.
-    // suppressHydrationWarning: PRE_PAINT adds classes here before React loads.
+    // --font-* at :root, where variables set on <body> don't exist.
+    // suppressHydrationWarning: PRE_PAINT adds the theme class before React loads.
     <html
       suppressHydrationWarning
       data-scroll-behavior="smooth"
-      lang="en"
-      className={`dark ${inter.variable} ${jetbrainsMono.variable}`}
+      lang={locale.lang}
+      dir={locale.dir}
+      className={`${bricolage.variable} ${inter.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="antialiased">
+      <body>
         <script dangerouslySetInnerHTML={{ __html: PRE_PAINT }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
         />
-        <PreloadResources />
-        <CustomCursor />
-        {children}
+        <ClientProvider>
+          <Workspace>{children}</Workspace>
+        </ClientProvider>
       </body>
     </html>
   );

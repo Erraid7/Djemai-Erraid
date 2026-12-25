@@ -1,19 +1,22 @@
 # DJEMAI Mohamed Erraid: Portfolio
 
-A developer portfolio that works like an API client. Pick a request from the
-sidebar (or edit the URL bar), hit **Send**, and the response renders as a page
-instead of raw JSON.
+A portfolio built as an API client. Requests are listed on the left, the answer
+opens as a page in the middle, and the panel on the right explains what just
+happened, in plain words first.
 
 **Live:** [djemai-erraid.vercel.app](https://djemai-erraid.vercel.app)
 
 ## Highlights
 
-- **Real endpoints:** every view is a genuine request to a Next.js Route Handler, visible in the network tab.
-- **Shareable state:** each request has its own link, such as [`#GET:/api/projects/1`](https://djemai-erraid.vercel.app/#GET:/api/projects/1), and Back and Forward work.
+- **Real requests:** every page, and every section of the home page, is the answer to a request you can see, edit and send again.
+- **Case studies:** each project explains the problem, the solution, one hard decision and the result. The main ones have a map of the system, with a real request you can follow through it.
+- **Playground:** a small working app with its screen, its request and its data side by side. The server refuses what a role isn't allowed to do.
+- **Trip assistant:** a rule-based remake of the AI Tour Assistant, with made-up trips. It understands English, French, Arabic and some Darija, and never suggests a trip that isn't on its list.
+- **Page or JSON:** switch any answer between the two. Search everything with `Ctrl/⌘ + K`.
+- **Hidden routes:** four addresses aren't linked anywhere.
 - **Evidence-backed skills:** the project count beside a skill is computed from the projects' actual stacks.
-- **Hidden routes:** some endpoints aren't listed anywhere. The URL bar is your friend.
-- **Regular pages too:** every listed project has its own page, such as [/projects/khatma](https://djemai-erraid.vercel.app/projects/khatma), for search engines and sharing.
-- **Search palette:** `Ctrl/⌘ + K` searches every endpoint, project and technology.
+- **Dark and light themes:** follow the system until you choose one.
+- **Built for everyone:** content works without JavaScript, animations respect reduced motion, and every page is checked for accessibility in both themes.
 
 ## Stack
 
@@ -50,20 +53,32 @@ The tests never send real email.
 
 ## Where things live
 
-- `src/app/api/`: the endpoints
-- `src/app/projects/`: the regular project pages
-- `src/components/client/`: the views and the client interface, starting from `PortfolioClient.tsx`
-- `src/lib/seed/`: all site content
-- `src/lib/collections.ts`: what the sidebar lists
+- `src/app/`: the pages, with the endpoints in `src/app/api/`
+- `src/components/client/`: the three panes, search and the playground, starting from `Workspace.tsx`
+- `src/components/site/`: everything else on the pages
+- `src/lib/routes.ts`: which request belongs to which page
+- `src/lib/playground.ts`: the playground's rules
+- `src/lib/tours.ts`: the trip assistant's rules
 - `src/lib/discovery.ts`: the hidden-route game
+- `src/app/globals.css`: colours for both themes, and the animations
 
 ## Editing content
 
 - **Profile and bio:** `src/lib/seed/profile.ts`
-- **Projects:** `src/lib/seed/projects.ts`, typed by `src/lib/types.ts`
+- **Projects:** the facts in `src/lib/seed/projects.ts`, the stories in `src/lib/seed/caseStudies.ts`, both typed by `src/lib/types.ts`
 - **Skills:** `src/lib/seed/skills.ts`
 - **Experience:** `src/lib/seed/experience.ts`
 - **Services:** `src/lib/seed/services.ts`
 
-A project with `pinned: true` also needs an entry in `src/lib/collections.ts`.
-The tests fail if the two disagree.
+- **Buttons, headings and other interface text:** `src/lib/i18n/en.ts`
+
+Every project gets its own page. It needs a one-line `tagline`, a `tint` colour,
+a story, and either a screenshot or a headline number for its card.
+
+## Adding a language
+
+1. Copy `src/lib/i18n/en.ts` and translate it.
+2. Translate the content in `src/lib/seed/`.
+3. Choose the language and its direction in `src/lib/i18n/index.ts`.
+
+The layout already mirrors itself for right-to-left languages.

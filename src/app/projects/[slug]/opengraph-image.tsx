@@ -1,13 +1,14 @@
 import { notFound } from "next/navigation";
 import { OG_SIZE, renderOgImage } from "@/lib/og";
-import { getPublicProject, publicProjects } from "@/lib/projects";
+import { findProject } from "@/lib/projects";
+import { projects } from "@/lib/seed/projects";
 
 export const size = OG_SIZE;
 export const contentType = "image/png";
 export const alt = "Project by DJEMAI Mohamed Erraid";
 
 export function generateStaticParams() {
-  return publicProjects.map(({ slug }) => ({ slug }));
+  return projects.map(({ slug }) => ({ slug }));
 }
 
 export default async function ProjectOgImage({
@@ -15,7 +16,7 @@ export default async function ProjectOgImage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const project = getPublicProject((await params).slug);
+  const project = findProject((await params).slug);
   if (!project) notFound();
 
   return renderOgImage({

@@ -13,8 +13,9 @@ happened, in plain words first.
 - **Playground:** a small working app with its screen, its request and its data side by side. The server refuses what a role isn't allowed to do.
 - **Trip assistant:** a rule-based remake of the AI Tour Assistant, with made-up trips. It understands English, French, Arabic and some Darija, and never suggests a trip that isn't on its list.
 - **Page or JSON:** switch any answer between the two. Search everything with `Ctrl/⌘ + K`.
-- **Hidden routes:** four addresses aren't linked anywhere.
+- **Hidden routes:** three addresses aren't linked anywhere.
 - **Evidence-backed skills:** the project count beside a skill is computed from the projects' actual stacks.
+- **Live loading:** on a slow connection, a loading screen counts the fonts and photos that really arrived, then opens onto the page.
 - **Dark and light themes:** follow the system until you choose one.
 - **Built for everyone:** content works without JavaScript, animations respect reduced motion, and every page is checked for accessibility in both themes.
 
@@ -23,7 +24,7 @@ happened, in plain words first.
 - **App:** Next.js 16 (App Router), React 19, TypeScript
 - **UI:** Tailwind CSS 4, Radix UI, cmdk, Lucide icons
 - **Email:** Resend, for the contact form
-- **Media:** Cloudinary
+- **Media:** local screenshots in three sizes, and Cloudinary
 - **Tests:** Vitest and Playwright, run by GitHub Actions
 - **Hosting:** Vercel
 
@@ -47,6 +48,7 @@ fill them in. Everything else works without them.
 - `npm run build`: production build, including the type check
 - `npm run lint`: ESLint
 - `npm test`: unit tests for the API routes and content
+- `npm run photos`: smaller copies of the photos, to run after adding a screenshot
 - `npm run test:e2e`: browser tests against a production build (uses your installed Chrome)
 
 The tests never send real email.
@@ -60,6 +62,8 @@ The tests never send real email.
 - `src/lib/playground.ts`: the playground's rules
 - `src/lib/tours.ts`: the trip assistant's rules
 - `src/lib/discovery.ts`: the hidden-route game
+- `src/lib/loading.ts`: the loading screen's rules
+- `docs/`: the source of my CV and of my GitHub profile page
 - `src/app/globals.css`: colours for both themes, and the animations
 
 ## Editing content
@@ -69,7 +73,6 @@ The tests never send real email.
 - **Skills:** `src/lib/seed/skills.ts`
 - **Experience:** `src/lib/seed/experience.ts`
 - **Services:** `src/lib/seed/services.ts`
-
 - **Buttons, headings and other interface text:** `src/lib/i18n/en.ts`
 
 Every project gets its own page. It needs a one-line `tagline`, a `tint` colour,

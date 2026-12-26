@@ -16,7 +16,7 @@ const SHORTEST = 600;
 const LONGEST = 3600;
 
 /** Told to the page once the loading screen starts to open. */
-export const LOADED_EVENT = "page:loaded";
+const LOADED_EVENT = "page:loaded";
 
 /**
  * Follows the fonts and the photos of the first screen, then opens the loading

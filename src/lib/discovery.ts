@@ -39,7 +39,7 @@ export const DISCOVERABLE: DiscoverableEndpoint[] = [
 
 export const HIDDEN_ROUTES = DISCOVERABLE.filter((e) => e.secret);
 
-export const STORAGE_KEY = "erraid.discovered.v1";
+const STORAGE_KEY = "erraid.discovered.v1";
 
 /** Stable identity for an endpoint, used as the persisted key. */
 export function keyOf(method: string, url: string) {
@@ -47,7 +47,7 @@ export function keyOf(method: string, url: string) {
 }
 
 /** Strip query strings and trailing slashes so `?stack=` doesn't fork the key. */
-export function normalizeUrl(url: string) {
+function normalizeUrl(url: string) {
   const noQuery = url.split("?")[0] ?? url;
   return noQuery.length > 1 ? noQuery.replace(/\/+$/, "") : noQuery;
 }

@@ -1,0 +1,236 @@
+\documentclass[10pt, a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{parskip}
+
+\geometry{
+  a4paper,
+  top=1.6cm,
+  bottom=1.6cm,
+  left=1.7cm,
+  right=1.7cm
+}
+
+% ── Colour palette ──────────────────────────────────────────
+\definecolor{accent}{RGB}{30, 64, 120}      % deep navy blue
+\definecolor{accentlight}{RGB}{220, 230, 245}
+\definecolor{textprimary}{RGB}{20, 20, 20}
+\definecolor{textsecondary}{RGB}{90, 90, 90}
+\definecolor{rulecol}{RGB}{30, 64, 120}
+
+% ── Hyperref ────────────────────────────────────────────────
+\hypersetup{
+  colorlinks=true,
+  urlcolor=accent,
+  linkcolor=accent,
+  pdfborder={0 0 0},
+  pdftitle={DJEMAI Mohamed Erraid - CV},
+  pdfauthor={DJEMAI Mohamed Erraid}
+}
+
+% ── Section titles ──────────────────────────────────────────
+\titleformat{\section}
+  {\large\bfseries\color{accent}}
+  {}
+  {0em}
+  {}
+  [\vspace{1pt}\color{rulecol}\titlerule\vspace{2pt}]
+
+\titlespacing{\section}{0pt}{9pt}{4pt}
+
+% ── List settings ───────────────────────────────────────────
+\setlist[itemize]{
+  leftmargin=1.2em,
+  itemsep=1pt,
+  parsep=0pt,
+  topsep=2pt
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\pagestyle{empty}
+\color{textprimary}
+
+% ── Helper commands ─────────────────────────────────────────
+
+% Entry: role | org | date | sub-line (optional)
+\newcommand{\cventry}[4]{%
+  \noindent
+  \textbf{#1} \textbullet\ \textit{#2}\hfill\textcolor{textsecondary}{\small #3}%
+  \ifx&#4&\else\\\textcolor{textsecondary}{\small #4}\fi%
+  \par\nobreak\vspace{1pt}%
+}
+
+% Project header: name | role | stack | link (link may be empty)
+\newcommand{\cvproject}[4]{%
+  \noindent
+  \textbf{#1}\ \textcolor{textsecondary}{\small #2}%
+  \hfill\textcolor{textsecondary}{\small\textit{#3}}%
+  \ifx&#4&\else\ \textcolor{accent}{\small #4}\fi%
+  \par\nobreak\vspace{1pt}%
+}
+
+% Skill row
+\newcommand{\skillrow}[2]{%
+  \textbf{\small #1} & {\small #2}\\%
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% ── HEADER ──────────────────────────────────────────────────
+\begin{center}
+  {\LARGE\bfseries\color{accent} DJEMAI Mohamed Erraid}\\[4pt]
+  {\large\color{textsecondary} Freelance Full-Stack Web Developer \ $\cdot$\ Software Engineering Student, ESI Algiers}\\[6pt]
+  \small
+  \textcolor{textsecondary}{
+    Algiers, Algeria
+    \quad$|$\quad
+    +213\,776\,262\,511
+    \quad$|$\quad
+    \href{mailto:nm_djemai@esi.dz}{nm\_djemai@esi.dz}
+  }\\[2pt]
+  \small
+  \href{https://www.linkedin.com/in/djemai-mohamed-erraid-3835862b8}{linkedin.com/in/djemai-mohamed-erraid}
+  \quad$|$\quad
+  \href{https://github.com/Erraid7}{github.com/Erraid7}
+  \quad$|$\quad
+  \href{https://djemai-erraid.vercel.app}{djemai-erraid.vercel.app}
+\end{center}
+
+\vspace{2pt}
+
+%% ── PROFESSIONAL SUMMARY ─────────────────────────────────
+\section{Professional Summary}
+
+Full-stack developer and 4th-year Software Engineering (SIL) student at ESI Algiers who designs, builds and deploys complete web applications. Works directly with freelance clients: an ordering platform used by a pharmacy, and the membership platform of a national organisation, running in production on the client's own server. Completed an AI/Backend engineering internship at Alias Agency in summer 2026, and led CSE, ESI's 1,000+ member science club, as president.
+
+%% ── TECHNICAL SKILLS ─────────────────────────────────────
+\section{Technical Skills}
+
+\begin{tabular}{@{}>{\bfseries\small}p{3.2cm}@{\hspace{8pt}}p{\dimexpr\linewidth-3.2cm-8pt}@{}}
+  \skillrow{Frontend}{Next.js, React, TypeScript, JavaScript (ES6+), Tailwind CSS, TanStack Query, HTML5, CSS3}
+  \skillrow{Backend}{Node.js, Express.js, Fastify, Django, Django REST Framework, PHP, REST API design, JWT authentication, Zod, BullMQ}
+  \skillrow{Databases}{PostgreSQL, Prisma ORM, Sequelize, SQL schema design, Redis, MongoDB / Mongoose, MySQL, pgvector}
+  \skillrow{AI \& Agents}{Python, LLM APIs, multi-agent systems, semantic search \& RAG, Ollama}
+  \skillrow{Testing \& DevOps}{Vitest, integration testing, Docker, Linux servers, Caddy, S3 storage, Git, GitHub, Vercel, Render}
+  \skillrow{Other}{Java, JavaFX, Figma (design systems, component libraries)}
+\end{tabular}
+
+%% ── EXPERIENCE ───────────────────────────────────────────
+\section{Experience}
+
+\cventry{Freelance Full-Stack Web Developer}{Independent}{2025 -- Present}{}
+\begin{itemize}
+  \item \textbf{HamsyNet} (in production, confidential client): as sole developer, designed, built and deployed the Arabic, right-to-left platform that manages a national organisation's members, organisation chart, approval requests and digitally signed membership cards, with Next.js, Fastify, Prisma and PostgreSQL
+  \item Put it in production on the client's own Linux server as 8 Docker services, with automatic backups, health checks and one-command rollback, and migrated more than 6,400 member records from the old system
+  \item Designed permissions that combine a person's position with their territory, moved slow work to 7 BullMQ queues on Redis, and wrote 250+ tests that run against a real database, queue and file storage
+  \item \textbf{PharmaFlow} (live, \href{https://pharmacy-product-platform.vercel.app}{pharmacy-product-platform.vercel.app}): built a mobile-first ordering platform used by a pharmacy, where staff report a missing product from their phone and the manager orders from one list. Next.js 16 and Express 5 / MongoDB, with JWT in HttpOnly cookies, role checks, Zod validation and rate limiting
+\end{itemize}
+
+\vspace{3pt}
+
+\cventry{AI/Backend Engineering Intern}{Alias Agency}{07/2026 -- 09/2026}{}
+\begin{itemize}
+  \item Co-built, in a team of two, a chat assistant for a client's tourism platform that turns a request in French, English, Arabic or basic Darija into real, bookable tours. The Django service and React widget join the existing platform without changing its code
+  \item Designed a 7-step pipeline where the self-hosted language model only reads the request and writes the reply. SQL filters and pgvector semantic ranking select the tours, which more than doubled the share of relevant suggestions on vague requests
+  \item Added a final check that removes any tour or price the database cannot confirm, streamed the replies (SSE), and covered the assistant with 1,400+ automated tests; all three acceptance scenarios pass
+\end{itemize}
+
+\vspace{3pt}
+
+\cventry{President}{Club Scientifique de l'ESI (CSE)}{08/2025 -- 08/2026}{}
+\begin{itemize}
+  \item Led an organisation of 1,000+ members across 10 departments: strategy, budget and team coordination
+  \item Delivered DATAHACK 3 (2025/2026), the year's flagship event, and drove new projects, inter-club partnerships and a structured workshop programme
+\end{itemize}
+
+\vspace{3pt}
+
+\cventry{Mentor}{HACKIN 7.0 Hackathon \& DevSprint}{2024 -- 2025}{}
+\begin{itemize}
+  \item Coached student teams on full-stack architecture, REST API design and sprint-based delivery
+\end{itemize}
+
+\vspace{3pt}
+
+\cventry{Logistics Manager, RELEV Department}{Club Scientifique de l'ESI (CSE)}{08/2024 -- 07/2025}{}
+\begin{itemize}
+  \item Delivered DATAHACK 2, with 120 participants, by coordinating a 50-person committee across scheduling, venue logistics and on-the-day operations
+\end{itemize}
+
+\vspace{3pt}
+
+\cventry{Workshop Instructor \& Multimedia Member}{Club Scientifique de l'ESI (CSE)}{11/2023 -- 07/2024}{}
+\begin{itemize}
+  \item Designed and taught 5 technical workshops (C, Pascal, HTML/CSS/JS, Back-End, GitHub) to about 20 students each, and helped organise DATAHACK 1
+\end{itemize}
+
+%% ── PROJECTS ─────────────────────────────────────────────
+\section{Projects}
+
+\cvproject{Khatma}{Solo developer}{Next.js, TypeScript, Fastify, PostgreSQL, PWA}{\href{https://khatma-frontend-self.vercel.app}{live V1}}
+\begin{itemize}
+  \item Designing and building a free Arabic platform that plans each day's Quran memorization, schedules the revision and tracks all 604 pages; the first version is online and a complete redesign is in progress
+  \item Built the backend with Fastify and Prisma: 22 data models, 650+ tests, and a revision engine kept as pure logic so that every change is checked against more than 120 recorded cases
+\end{itemize}
+
+\vspace{4pt}
+
+\cvproject{ESI Flow}{Team lead, 5 people}{Next.js, Express.js, Sequelize, PostgreSQL}{\href{https://esi-flow.vercel.app}{esi-flow.vercel.app}}
+\begin{itemize}
+  \item Led the team from system design to a live maintenance platform for ESI, where a request goes from report to repair, with a dashboard for each of its three roles
+  \item Wrote most of the backend: the data model, JWT sign-in, email notifications, and scheduled jobs that open periodic and seasonal maintenance requests by themselves
+\end{itemize}
+
+\vspace{4pt}
+
+\cvproject{Wasl}{Sole developer, university project}{PHP, MySQL, JavaScript, Leaflet}{}
+\begin{itemize}
+  \item Built a platform in three languages, Arabic included, where researchers declare cooperation projects and the ministry follows results nationwide, on a PHP MVC framework written from scratch: 42 tables and 154 automated tests, all passing
+\end{itemize}
+
+\vspace{4pt}
+
+\cvproject{Refactoring Swarm}{Team of 5}{Python, LLM APIs, multi-agent systems}{\href{https://github.com/Erraid7/Refactoring-Swarm-Equipe-24}{GitHub}}
+\begin{itemize}
+  \item Wrote the three agents (Auditor, Fixer, Judge) and the loop that lets them review, repair and verify Python code; the Judge runs pytest and Pylint, and a sample project went from 1.94 to 10 out of 10 in two runs
+\end{itemize}
+
+\vspace{4pt}
+
+\cvproject{ESI Run}{}{Java, JavaFX, Maven}{\href{https://github.com/Erraid7/javaFX_project}{GitHub}}
+\begin{itemize}
+  \item Built a desktop application that manages the accounts, passes and complaints of a transport network, with tests that save and reload every type of record
+\end{itemize}
+
+\vspace{4pt}
+
+\textbf{Also:} CSE and DATAHACK 2.0 websites, as a frontend contributor (\href{https://cse.club}{cse.club}); the SLR(1) parsing-table module of a compiler in C, in a team of five (in progress); video super-resolution with PyTorch at the AI Fest datathon, where our team finished 7th of about 20.
+
+%% ── EDUCATION ────────────────────────────────────────────
+\section{Education}
+
+\cventry{Engineering Degree in Computer Science}{\'Ecole Nationale Sup\'erieure d'Informatique (ESI), Algiers}{2023 -- 2028}{Software Engineering (SIL) specialisation, currently in 4th year (2026/2027)}
+
+%% ── LANGUAGES ────────────────────────────────────────────
+\section{Languages}
+
+\noindent\small
+\textbf{Arabic} \ (Native)
+\quad$\cdot$\quad
+\textbf{French} \ (Professional)
+\quad$\cdot$\quad
+\textbf{English} \ (Professional, primary working language)
+
+\end{document}

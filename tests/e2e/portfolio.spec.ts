@@ -76,6 +76,17 @@ test.describe("contact", () => {
   });
 });
 
+for (const path of ["/", "/about"]) {
+  test(`the CV downloads from ${path}`, async ({ page }) => {
+    await page.goto(path);
+    await uncovered(page);
+    const download = page.waitForEvent("download");
+    await page.getByRole("main").getByRole("link", { name: "Download my CV" }).click();
+    expect((await download).suggestedFilename()).toBe("djemai-mohamed-erraid-cv.pdf");
+    expect(await (await download).failure()).toBeNull();
+  });
+}
+
 test.describe("request bar", () => {
   test("follows navigation and the Back button", async ({ page }) => {
     await page.goto("/");

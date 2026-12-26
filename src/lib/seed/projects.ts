@@ -149,7 +149,7 @@ export const projects: Project[] = [
     mediaNote: "A university project, shown with demonstration data.",
     links: {
       live: { available: false, reason: "It runs locally, with demonstration data." },
-      github: { available: false, reason: "The code is shared once the project has been graded." },
+      github: { available: true, url: "https://github.com/Erraid7/wasl" },
       demoVideo: { available: false, reason: "No recording yet." },
     },
   },

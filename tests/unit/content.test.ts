@@ -1,9 +1,10 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { GET as getProjects } from "@/app/api/projects/route";
 import { GET as getSkills } from "@/app/api/skills/route";
 import { optimizedMedia } from "@/lib/media";
 import { caseStudies } from "@/lib/seed/caseStudies";
+import { profile } from "@/lib/seed/profile";
 import { projects } from "@/lib/seed/projects";
 import { services } from "@/lib/seed/services";
 import type { Project } from "@/lib/types";
@@ -15,6 +16,10 @@ async function filterByStack(stack: string): Promise<number[]> {
   const { data } = await (await getProjects(new Request(url))).json();
   return (data as Project[]).map((p) => p.id);
 }
+
+it("the CV behind the download buttons exists, as a PDF", () => {
+  expect(readFileSync(`public${profile.cvUrl}`).subarray(0, 5).toString()).toBe("%PDF-");
+});
 
 describe("projects", () => {
   it("have unique ids", () => {

@@ -17,9 +17,9 @@ export const profile = {
   phone: "+213 776 262 511",
   github: "https://github.com/Erraid7",
   linkedin: "https://www.linkedin.com/in/djemai-mohamed-erraid-3835862b8/",
-  // Turns on the "Download CV" buttons. Put the PDF in public/ and set this to
-  // its path, e.g. "/djemai-mohamed-erraid-cv.pdf".
-  cvUrl: undefined as string | undefined,
+  // The "Download CV" buttons: a PDF in public/, made from docs/cv.tex. To update
+  // it, replace the file. Without a path here, the buttons disappear.
+  cvUrl: "/djemai-mohamed-erraid-cv.pdf" as string | undefined,
   bio: [
     "I'm a full-stack developer and a fourth-year software engineering student at ESI, Algeria's national school of computer science. I work directly with clients, from the first conversation to the server their product runs on. PharmaFlow serves a real pharmacy, and HamsyNet manages the members and structure of a national organisation. I built both alone.",
     "In summer 2026 I joined Alias Agency as an AI and backend engineering intern. Before that, I presided over CSE, ESI's science club, with 10 departments and more than 1,000 members. Leading people taught me to plan, communicate and deliver on time, and I bring that to every project.",

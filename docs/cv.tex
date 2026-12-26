@@ -65,7 +65,7 @@
 % Entry: role | org | date | sub-line (optional)
 \newcommand{\cventry}[4]{%
   \noindent
-  \textbf{#1} \textbullet\ \textit{#2}\hfill\textcolor{textsecondary}{\small #3}%
+  \textbf{#1} \textbullet\ \textit{#2}\hfill\mbox{\textcolor{textsecondary}{\small #3}}%
   \ifx&#4&\else\\\textcolor{textsecondary}{\small #4}\fi%
   \par\nobreak\vspace{1pt}%
 }
@@ -195,7 +195,7 @@ Full-stack developer and 4th-year Software Engineering (SIL) student at ESI Algi
 
 \vspace{4pt}
 
-\cvproject{Wasl}{Sole developer, university project}{PHP, MySQL, JavaScript, Leaflet}{}
+\cvproject{Wasl}{Sole developer, university project}{PHP, MySQL, JavaScript, Leaflet}{\href{https://github.com/Erraid7/wasl}{GitHub}}
 \begin{itemize}
   \item Built a platform in three languages, Arabic included, where researchers declare cooperation projects and the ministry follows results nationwide, on a PHP MVC framework written from scratch: 42 tables and 154 automated tests, all passing
 \end{itemize}
@@ -221,7 +221,7 @@ Full-stack developer and 4th-year Software Engineering (SIL) student at ESI Algi
 %% ── EDUCATION ────────────────────────────────────────────
 \section{Education}
 
-\cventry{Engineering Degree in Computer Science}{\'Ecole Nationale Sup\'erieure d'Informatique (ESI), Algiers}{2023 -- 2028}{Software Engineering (SIL) specialisation, currently in 4th year (2026/2027)}
+\cventry{Engineering Degree in Computer Science}{\'Ecole Nationale Sup\'erieure d'Informatique (ESI)}{2023 -- 2028}{Algiers. Software Engineering (SIL) specialisation, currently in 4th year (2026/2027)}
 
 %% ── LANGUAGES ────────────────────────────────────────────
 \section{Languages}

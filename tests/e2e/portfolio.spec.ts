@@ -460,7 +460,7 @@ test.describe("projects", () => {
     const viewer = page.getByRole("dialog");
     await expect(viewer).toContainText("Khatma home");
     await page.keyboard.press("ArrowRight");
-    await expect(viewer).toContainText("Khatma student dashboard");
+    await expect(viewer).toContainText("Student: dashboard");
     await page.keyboard.press("Escape");
     await expect(viewer).toBeHidden();
   });
@@ -621,21 +621,21 @@ test.describe("while the page loads", () => {
 test("photos come in the size they are shown at, and a card's photo carries over to its page", async ({ page }) => {
   await page.goto("/projects");
   const card = page.getByRole("main").getByRole("link", { name: /Khatma/ });
-  await expect(card.locator("img")).toHaveAttribute("src", "/screenshots/cards/khatma-home.webp");
+  await expect(card.locator("img")).toHaveAttribute("src", "/screenshots/cards/khatma-landing.webp");
   await expect(card.locator("[data-photo]")).toHaveAttribute("data-photo", /ready|arrived/);
 
   let release = () => {};
   const released = new Promise<void>((resolve) => (release = resolve));
-  await page.route("/screenshots/khatma-home.webp", async (route) => {
+  await page.route("/screenshots/khatma-landing.webp", async (route) => {
     await released;
     await route.continue();
   });
   await card.click();
   const large = page.getByRole("button", { name: "Enlarge" }).locator("img");
-  await expect(large).toHaveAttribute("src", "/screenshots/cards/khatma-home.webp");
+  await expect(large).toHaveAttribute("src", "/screenshots/cards/khatma-landing.webp");
   await expect(large.locator("..").locator(".photo-wait")).toBeHidden();
   release();
-  await expect(large).toHaveAttribute("src", "/screenshots/khatma-home.webp");
+  await expect(large).toHaveAttribute("src", "/screenshots/khatma-landing.webp");
   await expect(page.getByRole("button", { name: /^Show/ }).first().locator("img")).toHaveAttribute("src", /thumbs/);
 });
 
@@ -657,7 +657,7 @@ test.describe("without JavaScript", () => {
     await page.goto("/projects/khatma");
     await expect(page).toHaveTitle(/^Khatma/);
     await expect(page.getByRole("heading", { name: "The problem" })).toBeVisible();
-    await expect(page.getByText("A student logs today's work")).toBeVisible();
+    await expect(page.getByText("A teacher hears a recitation sent from home")).toBeVisible();
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/projects\/khatma$/);
   });
 });
@@ -680,7 +680,7 @@ test("browsers keep the photos between visits, but not the pages", async ({ requ
     expect(response.status(), path).toBe(200);
     return response.headers()["cache-control"];
   };
-  for (const photo of ["/avatar-108.webp", "/portrait-840.webp", "/smile.webp", "/screenshots/khatma-home.webp", "/screenshots/cards/khatma-home.webp"]) {
+  for (const photo of ["/avatar-108.webp", "/portrait-840.webp", "/smile.webp", "/screenshots/khatma-landing.webp", "/screenshots/cards/khatma-landing.webp"]) {
     expect(await cache(photo), photo).toContain("max-age=604800, stale-while-revalidate");
   }
   for (const page of ["/", "/projects/khatma"]) expect(await cache(page), page).not.toContain("max-age=604800");

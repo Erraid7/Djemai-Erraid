@@ -222,45 +222,115 @@ export const caseStudies: Record<string, CaseStudy> = {
 
   khatma: {
     problem:
-      "Memorizing the Quran takes years, and older pages fade while new ones are learned. Paper notebooks can't tell a student which pages need attention today.",
+      "Memorizing the Quran takes years, and older pages fade while new ones are learned. Paper notebooks can't tell a student which pages need attention today, and someone looking for a teacher online can't easily tell who is really qualified.",
     solution:
-      "An installable web app where a student sets a plan, logs each day's work and gets a computed list of pages to revise. The first version is online, and a complete redesign is under way.",
+      "An installable web app that gives a student a clear, finite list for each day, and connects those who want one with a teacher whose ijaza, the traditional license to teach the Quran, was checked first. Teachers, guardians, supervisors and administrators each have their own space, and one account can hold several roles.",
+    features: [
+      {
+        who: "Student",
+        items: [
+          "A plan at their own pace, starting from what they already know, or for revision alone",
+          "Today's new pages and revision in one list that can really be finished",
+          "A map of all 604 pages: solid, weak, in progress or not started",
+          "A log of mistakes, streaks, milestones and progress over the weeks",
+          "Search for a verified teacher, book lessons and send recorded recitations",
+          "Printable certificates that anyone can verify with a QR code",
+        ],
+      },
+      {
+        who: "Teacher",
+        items: [
+          "An application with their ijazas and a recitation for each reading",
+          "A study circle, free or paid, with join requests and proof of payment",
+          "A dashboard that puts the students who need help first",
+          "Plans for each student, from ready-made or personal templates",
+          "Lessons with booking hours, attendance, reports and homework",
+          "Answers to recorded recitations, messages to the circle, and certificates",
+        ],
+      },
+      {
+        who: "Guardian",
+        items: [
+          "Accounts for children, with no email or password of their own",
+          "A child's space opened on the family device, and locked there with the guardian's password",
+          "Progress, lessons and milestones of every child in one place",
+          "Following an older student with a code that works once",
+          "Moving an account to another guardian, or handing it over once the child grows up",
+        ],
+      },
+      {
+        who: "Supervisor",
+        items: [
+          "A queue of teacher applications, the longest wait first",
+          "The ijaza and the recitation side by side, with eight points to check for each reading",
+          "Questions to the teacher, or a hand-over to another supervisor",
+          "Approval of all the readings, or only the ones that pass",
+        ],
+      },
+      {
+        who: "Administrator",
+        items: [
+          "An overview of the platform, with what needs attention first",
+          "Accounts and roles: name supervisors, correct a name, suspend an account",
+          "Announcements for everyone or for one group",
+          "Ready-made plans, the readings on offer and the kinds of mistakes",
+          "A permanent log of who did what, when and why",
+        ],
+      },
+      {
+        who: "Everyone",
+        items: [
+          "An interface designed in Arabic, right to left, in light and dark",
+          "Phone or computer, and installable like any other app",
+          "Work logged offline is sent later, and never saved twice",
+          "Notifications in the app and by email, with quiet hours",
+        ],
+      },
+    ],
     map: {
       layers: [
         {
           label: "People",
           parts: [
-            { id: "student", name: "Student", text: "Follows a memorization plan and logs each day's work. This is what the first version covers." },
-            { id: "later", name: "Teacher and parent", tech: "Planned", text: "Planned for V2. A teacher will need an ijaza, checked by an admin, before supervising anyone." },
+            { id: "student", name: "Student", text: "Follows a plan, alone or with a teacher, and logs each day's work." },
+            { id: "teacher", name: "Teacher", text: "Follows the students of one study circle. Can only teach once their ijaza has been approved." },
+            { id: "guardian", name: "Guardian", text: "Runs the accounts of their children, and follows older students who agree to it." },
+            { id: "supervisor", name: "Supervisor", text: "Checks teachers' ijazas and recitations, and decides which readings they may teach." },
+            { id: "admin", name: "Administrator", text: "Manages accounts, roles, announcements and settings. Every action is kept in a log." },
           ],
         },
         {
           label: "Screen",
-          parts: [{ id: "app", name: "Installable app", tech: "Next.js", text: "Works in the browser, and can be installed on a phone like any other app." }],
+          parts: [{ id: "app", name: "Installable app", tech: "Next.js", text: "One app for everyone. Each account sees only the spaces its roles open." }],
         },
         {
           label: "API",
           parts: [
-            { id: "session", name: "Session", tech: "Fastify", text: "Keeps the student signed in. Passwords are hashed with Argon2." },
-            { id: "validate", name: "Validation", tech: "Zod", text: "Refuses anything that doesn't have the expected shape." },
-            { id: "progress", name: "Plan and revision", tech: "Fastify", text: "Works out plans, daily logs, revision cycles and progress." },
+            { id: "access", name: "Session and roles", tech: "Fastify", text: "Knows who is asking and what they may do. Passwords are hashed with Argon2." },
+            { id: "validate", name: "Validation", tech: "TypeBox", text: "Refuses anything that doesn't have the expected shape." },
+            { id: "progress", name: "Plan and revision", tech: "Fastify", text: "Works out plans, daily lists, revision and progress." },
+            { id: "jobs", name: "Scheduled jobs", text: "Send reminders and emails, close finished lessons and delete old recordings." },
           ],
         },
         {
           label: "Data",
-          parts: [{ id: "db", name: "Records", tech: "PostgreSQL", text: "22 data models that depend on each other, through Prisma." }],
+          parts: [
+            { id: "db", name: "Records", tech: "PostgreSQL", text: "48 data models that depend on each other, through Prisma." },
+            { id: "files", name: "Private files", tech: "Cloudflare R2", text: "Photos, ijazas, recitations and payment proofs. They open only through links that expire." },
+          ],
         },
       ],
       journey: {
-        title: "A student logs today's work",
+        title: "A teacher hears a recitation sent from home",
         steps: [
-          { at: "student", text: "They write down what they memorized today." },
-          { at: "app", text: "The app sends it to the API." },
-          { at: "session", text: "The API recognises the student." },
-          { at: "validate", text: "The entry is checked." },
-          { at: "progress", text: "The plan and the revision cycle move forward." },
-          { at: "db", text: "The day is saved." },
-          { at: "app", text: "The memorization map shows the new progress." },
+          { at: "student", text: "They record the pages they memorized." },
+          { at: "app", text: "The app asks for a place to store the recording." },
+          { at: "access", text: "The API recognises the student, and signs a link for that one file." },
+          { at: "files", text: "The recording goes straight to private storage." },
+          { at: "teacher", text: "The teacher gets a notification, listens, and marks two pages to repeat." },
+          { at: "progress", text: "The recitation counts as a revision, and the two pages become due." },
+          { at: "db", text: "The answer and the new state of the pages are saved together." },
+          { at: "app", text: "The student reads the answer, and finds the two pages in their daily list." },
         ],
       },
     },
@@ -271,13 +341,16 @@ export const caseStudies: Record<string, CaseStudy> = {
       cost: "Everything it needs has to be loaded and passed to it, which takes more code around it.",
     },
     results: [
-      "The first version is online, for students who follow their own plan.",
-      "The redesign already covers the public pages, sign-in and the whole student side.",
-      "Teachers, parents and a native app are planned for later.",
+      "The new version is finished for all five kinds of users, and was tested in a real browser against its own backend.",
+      "Once it was complete, I audited the whole backend, across the roles as well as inside each one.",
+      "The first version is online, for students who follow their own plan. The new one comes next.",
+      "A native mobile app is planned for later.",
     ],
     details: [
-      "Fastify, Prisma and PostgreSQL, with 22 data models and more than 650 backend tests.",
+      "Fastify, Prisma and PostgreSQL, with 48 data models, about 200 API routes and more than 1,300 backend tests.",
+      "More than 440 frontend tests, on top of the checks in a real browser.",
       "The frontend's TypeScript types are the API contract, shared with the backend.",
+      "Files go straight from the browser to private storage. Each upload link takes one file, once, so a document can't be swapped after it was checked.",
       "Entries made offline are queued and sent later, without being saved twice.",
       "The whole interface was designed right to left, in Arabic, for phones first.",
     ],

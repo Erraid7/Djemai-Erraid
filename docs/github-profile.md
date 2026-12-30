@@ -30,7 +30,7 @@ I'm a **full-stack developer** and a 4th-year Software Engineering (SIL) student
   <tr>
     <td align="center" width="170"><h2>9</h2><sub>projects built</sub></td>
     <td align="center" width="170"><h2>5</h2><sub>live deployments</sub></td>
-    <td align="center" width="170"><h2>900+</h2><sub>automated tests in my solo backends</sub></td>
+    <td align="center" width="170"><h2>1,500+</h2><sub>automated tests in my solo backends</sub></td>
     <td align="center" width="170"><h2>1,000+</h2><sub>members led at CSE</sub></td>
   </tr>
 </table>
@@ -40,7 +40,7 @@ I'm a **full-stack developer** and a 4th-year Software Engineering (SIL) student
 ## 🔭 Right now
 
 - 💼 Open to **freelance full-stack projects**: [tell me about yours](https://djemai-erraid.vercel.app/contact)
-- 🎨 Redesigning **Khatma**, whose first version is already online
+- 🎨 Preparing the launch of the new **Khatma**, whose first version is already online
 - 🎓 In my 4th year of Software Engineering at ESI Algiers (2026/2027)
 
 <!-- ═══════════════════════════ PROJECTS ═══════════════════════════ -->
@@ -51,7 +51,7 @@ I'm a **full-stack developer** and a 4th-year Software Engineering (SIL) student
 |---|---|---|---|
 | **HamsyNet**<br/><img src="https://img.shields.io/badge/in_production-confidential-10b981?style=flat-square" alt="in production, confidential" /> | The membership and governance platform of a national organisation, in Arabic. I built it alone and put it in production on the client's own server: **8 Docker services**, **250+ integration tests** and **6,400+ records migrated** | Next.js · Fastify · Prisma · PostgreSQL · Redis · BullMQ · Docker | Private client · [case study](https://djemai-erraid.vercel.app/projects/hamsynet) |
 | **AI Tour-Recommendation Assistant**<br/><img src="https://img.shields.io/badge/internship-f59e0b?style=flat-square" alt="internship" /> | A chat assistant that turns a request in French, English, Arabic or basic Darija into real, bookable tours. The model proposes, the database decides. Co-built at Alias Agency, with **1,400+ tests** | Django · DRF · PostgreSQL + pgvector · Redis · React · Ollama | Client work · [case study](https://djemai-erraid.vercel.app/projects/ai-tour-assistant) |
-| **Khatma**<br/><img src="https://img.shields.io/badge/V1_live-redesign_underway-10b981?style=flat-square" alt="V1 live, redesign underway" /> | A free Arabic platform that plans daily Quran memorization, schedules the revision and tracks all 604 pages. Solo, with **650+ backend tests** | Next.js · TypeScript · Fastify · Prisma · PostgreSQL · PWA | [Live V1](https://khatma-frontend-self.vercel.app/) · [case study](https://djemai-erraid.vercel.app/projects/khatma) |
+| **Khatma**<br/><img src="https://img.shields.io/badge/V1_live-new_version_ready-10b981?style=flat-square" alt="V1 live, new version ready" /> | A free Arabic platform that plans daily Quran memorization, schedules the revision and tracks all 604 pages, with spaces for students, verified teachers, guardians, supervisors and administrators. Solo, with **1,300+ backend tests** | Next.js · TypeScript · Fastify · Prisma · PostgreSQL · PWA | [Live V1](https://khatma-frontend-self.vercel.app/) · [case study](https://djemai-erraid.vercel.app/projects/khatma) |
 | **Wasl**<br/><img src="https://img.shields.io/badge/university_project-6b7280?style=flat-square" alt="university project" /> | Research cooperation projects followed from first idea to final decision, in three languages, on a PHP framework I wrote myself. **154 tests**, 42 tables | PHP · MySQL · JavaScript · Leaflet | [Repo](https://github.com/Erraid7/wasl) · [case study](https://djemai-erraid.vercel.app/projects/wasl) |
 | **PharmaFlow**<br/><img src="https://img.shields.io/badge/live-10b981?style=flat-square" alt="live" /> | A mobile-first ordering platform used by a pharmacy: staff report a missing product from their phone, and the manager orders from one list | Next.js · Express 5 · MongoDB · JWT · Zod | [Live](https://pharmacy-product-platform.vercel.app) · [repo](https://github.com/Erraid7/pharmacy-product-platform) · [case study](https://djemai-erraid.vercel.app/projects/pharmaflow) |
 | **ESI Flow**<br/><img src="https://img.shields.io/badge/live-10b981?style=flat-square" alt="live" /> | My engineering school's maintenance platform. I led the team of 5 and wrote most of the backend, including the jobs that open planned maintenance on their own | Next.js · Express · Sequelize · PostgreSQL | [Live](https://esi-flow.vercel.app) · [repo](https://github.com/Erraid7/esi_flow_front) · [case study](https://djemai-erraid.vercel.app/projects/esi-flow) |

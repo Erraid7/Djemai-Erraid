@@ -73,6 +73,7 @@ export const en = {
   caseStudy: {
     problem: "The problem",
     solution: "What I built",
+    features: "What each person can do",
     how: "How it works",
     howText: "Tap any part to see what it does, or follow a real example from start to end.",
     example: "For example",

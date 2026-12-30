@@ -94,6 +94,8 @@ export type AgentRun = {
 export type CaseStudy = {
   problem: string;
   solution: string;
+  /** What each kind of user can do, for products with several. */
+  features?: { who: string; items: string[] }[];
   map?: SystemMap;
   run?: AgentRun;
   /** Opens with a small version to try, when there are no screenshots to show. */

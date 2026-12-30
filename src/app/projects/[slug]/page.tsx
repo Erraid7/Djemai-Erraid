@@ -147,6 +147,24 @@ export default async function ProjectPage({ params }: Props) {
         </section>
       </div>
 
+      {study.features ? (
+        <section className="mt-16">
+          <h2 className="text-3xl font-bold">{t.caseStudy.features}</h2>
+          <div className="mt-5 grid gap-4 @2xl:grid-cols-2 @5xl:grid-cols-3">
+            {study.features.map(({ who, items }) => (
+              <section key={who} className="rounded-xl border border-border bg-surface p-5 @xl:p-6">
+                <h3 className="text-xl font-semibold text-primary">{who}</h3>
+                <ul className="mt-3 list-disc space-y-2 ps-5 leading-relaxed marker:text-primary">
+                  {items.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
       {opening && inside ? <div className="mt-16">{inside}</div> : null}
 
       <section className="reveal mt-16 rounded-xl border border-border bg-surface p-6 @xl:p-9">

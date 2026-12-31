@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { profile } from "@/lib/seed/profile";
 
 const PAGES = ["/", "/projects", "/projects/khatma", "/projects/hamsynet", "/projects/wasl", "/projects/ai-tour-assistant", "/projects/refactoring-swarm", "/services", "/skills", "/experience", "/about", "/playground", "/contact"];
 
@@ -82,7 +83,7 @@ for (const path of ["/", "/about"]) {
     await uncovered(page);
     const download = page.waitForEvent("download");
     await page.getByRole("main").getByRole("link", { name: "Download my CV" }).click();
-    expect((await download).suggestedFilename()).toBe("djemai-mohamed-erraid-cv.pdf");
+    expect((await download).suggestedFilename()).toBe(profile.cvUrl?.slice(1));
     expect(await (await download).failure()).toBeNull();
   });
 }
